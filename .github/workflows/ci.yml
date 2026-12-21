@@ -1,0 +1,46 @@
+# Offline tests on Windows, macOS and Linux. They run the script against a mock
+# server on the runner itself. No tenant is contacted and no secret is needed.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      NO_COLOR: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install modules
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          "PowerShell $($PSVersionTable.PSVersion)"
+      - name: Script analyzer (errors only)
+        run: |
+          $found = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error -ExcludeRule PSAvoidUsingConvertToSecureStringWithPlainText
+          $found | Format-Table RuleName, ScriptName, Line, Message -AutoSize | Out-Host
+          if ($found) { exit 1 }
+      - name: Tests
+        run: Invoke-Pester ./tests -Output Detailed -CI

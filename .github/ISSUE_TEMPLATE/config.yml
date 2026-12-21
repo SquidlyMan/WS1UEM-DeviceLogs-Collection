@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/SquidlyMan/WS1UEM-DeviceLogs-Collection/security/advisories/new
+    about: Report it privately, never in a public issue.
+  - name: Workspace ONE UEM itself (Omnissa support)
+    url: https://www.omnissa.com/
+    about: Problems with UEM rather than with this script. Please do not ask Omnissa about this script.

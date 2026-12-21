@@ -1,0 +1,34 @@
+# Nothing secret, tenant-specific or personal belongs in this repository.
+
+# Tool output: device logs, manifests, activity and audit logs
+DeviceLogs/
+FleetLogs/
+*.log
+manifest.json
+links.json
+attachments_*.html
+results_*.csv
+
+# Saved profiles and your own device lists
+.ws1uemlogs/
+*.json
+*.csv
+!examples/devices.example.csv
+
+# Archives and builds
+*.zip
+*.gz
+dist/
+
+# Certificates and keys
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Local state
+.DS_Store
+Thumbs.db
+.claude/
+.thrum/
+testResults.xml

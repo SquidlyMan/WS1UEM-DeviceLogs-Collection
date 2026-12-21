@@ -1,0 +1,31 @@
+name: Problem or result
+description: Something does not work as described, or you tried a path that is listed as not proven.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Never paste a password, an API key (`aw-tenant-code`), a cookie, a profile file or a device log. Replace tenant numbers, device names, serial numbers and user names.
+        A security problem goes to the [private report form](https://github.com/SquidlyMan/WS1UEM-DeviceLogs-Collection/security/advisories/new) instead.
+  - type: input
+    id: version
+    attributes: { label: Tool version, description: "`-Help` shows it", placeholder: "1.0.1" }
+    validations: { required: true }
+  - type: input
+    id: uem
+    attributes: { label: UEM release, placeholder: "2604" }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Device platform, placeholder: "macOS 26, Windows 11, iOS 26 …" }
+  - type: input
+    id: host
+    attributes: { label: Where you ran it, description: Operating system and PowerShell version, placeholder: "Windows Server 2022, PowerShell 7.6" }
+    validations: { required: true }
+  - type: textarea
+    id: command
+    attributes: { label: Command, description: Without secrets and real names, render: powershell }
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes: { label: What happened, description: "What you expected, what you got, the exit code, and the relevant lines of the activity log" }
+    validations: { required: true }
