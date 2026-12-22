@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). The number is that of `WS1UEM-DeviceLogs.ps1`, which `-Help` shows.
 
+## 1.0.2 - 2026-12-21
+
+### Fixed
+
+- **The commands shown by the script and the README failed in zsh and bash.** They began with `./WS1UEM-DeviceLogs.ps1`, which those shells tried to run as a shell script (`syntax error near unexpected token`). The script now shows `pwsh ./WS1UEM-DeviceLogs.ps1`, the README and the guide say to use a PowerShell 7 prompt, and the file is no longer marked executable.
+
+### Changed
+
+- UEM 27.01 (2701) is on the list of releases the tool has been run on, so it no longer warns there. 1.0.1 completed a full live run on it ([Testing](docs/Testing.md)).
+- **Code > Download ZIP** on GitHub, and the source archives on the Releases page, now hold only the script and the PDF guide. `WS1UEM-DeviceLogs.zip` on the Releases page still has everything.
+- The script's header carries the full MIT License text, so the script can be passed on by itself.
+
 ## 1.0.1 - 2026-12-21
 
 First public release. Tested offline on every change below; not yet run against a live tenant ([Testing](docs/Testing.md)).

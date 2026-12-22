@@ -1,3 +1,10 @@
 * text=auto eol=lf
 *.pdf binary
 *.docx binary
+
+# GitHub's "Code > Download ZIP" holds only the script and the PDF guide.
+# tools/Build-Release.ps1 ignores these rules: the release ZIP has everything.
+* export-ignore
+/WS1UEM-DeviceLogs.ps1 -export-ignore
+/docs -export-ignore
+/docs/WS1UEM-DeviceLogs_Guide.pdf -export-ignore

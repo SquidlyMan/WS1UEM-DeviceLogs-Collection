@@ -10,7 +10,7 @@ There are three kinds of evidence, and they are not worth the same:
 
 ## 1. Live tests
 
-One cloud-hosted lab tenant on **Workspace ONE UEM 26.09**, run from macOS. Dates are 2026.
+One cloud-hosted lab tenant, run from macOS: on **Workspace ONE UEM 26.09** up to August, and on **27.01** (27.1.10150.0) in December. Dates are 2026.
 
 | Date | What was run | Tool | Result |
 |---|---|---|---|
@@ -22,6 +22,8 @@ One cloud-hosted lab tenant on **Workspace ONE UEM 26.09**, run from macOS. Date
 | **Aug 7** | **Full pipeline with console collection, one Mac:** console sign-in, baseline of 8 attachments, request, check-in, wait, download, `-FinishOnFirstLog` | 1.0.0 | **Worked: a 438.8 KB `Hub_Complete_Report` ZIP, about 6 minutes after the request** |
 | Aug 20 | Rejected credentials (`401`, `errorCode` 1005 and 1003) | 1.0.0 | Showed that the tool kept calling after a `401`; it now stops at the first |
 | Aug 20 | Pipeline **without** `-CollectAttachments`, one Mac, 15 minutes | 1.0.0 | Timed out, as expected: the REST API never returned the Hub log |
+| Dec 21 | Expired admin password on 27.01 (`401`, `errorCode` 1035) | 1.0.1 | Worked: stopped after one call and showed UEM's reason |
+| **Dec 21** | **Full pipeline with console collection on UEM 27.01, one Mac:** lookup by serial number, console sign-in, empty baseline, request, `SyncDevice`, wait, download, `-FinishOnFirstLog` | 1.0.1 | **Worked: a 962 KB `Hub_Complete_Report` ZIP, about 6 minutes after the request.** The REST API returned no log here either |
 
 The author also checked the console attachment pages on **UEM 26.04**.
 
@@ -51,7 +53,7 @@ GitHub runs the same tests on Windows, macOS and Linux for every push and pull r
 
 **What a mock cannot show:** it answers the way UEM was seen to answer. It cannot tell you that UEM still does.
 
-The changes in **1.0.1** were found by these tests and by reading the code. Run against 1.0.0, the same suite fails on each of them. They have been tested offline only; see the [changelog](../CHANGELOG.md).
+The changes in **1.0.1** were found by these tests and by reading the code. Run against 1.0.0, the same suite fails on each of them. The live run of 1.0.1 used none of the fixed cases, so the fixes themselves are proven offline only; see the [changelog](../CHANGELOG.md). **1.0.2** changes messages, the release list, the license text in the header and packaging, not how logs are requested or collected.
 
 ## 3. API definitions
 
@@ -61,8 +63,8 @@ Every REST endpoint the tool calls was looked up in the official collections of 
 
 These are built, and most are tested offline, but no run against a real tenant is on record:
 
-- Version 1.0.1 itself, including its new check for a refused console sign-in.
-- Any UEM release other than 26.09 with the script. (On 26.04 only the console pages were checked.)
+- The individual fixes in 1.0.1, such as the check for a refused console sign-in.
+- Any UEM release other than 26.09 and 27.01 with the script. (On 26.04 only the console pages were checked.)
 - A log ZIP from a Windows, iOS, Android or Linux **device**. The proven download is from a Mac.
 - `-StopDeviceLog`, `-ConsoleCookie`, `-IncludeImages`, `-IncludeLinks`, `-AllPreviousLogs`.
 - A REST download that returned data: `sources/…/logs` was always empty on the lab tenant.

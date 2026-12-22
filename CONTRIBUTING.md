@@ -20,5 +20,5 @@ By contributing you agree that your work is released under the [MIT License](LIC
 
 1. Set the version in `$Script:AppVersion`, `CHANGELOG.md`, the README, the guide's title block and `tools/guide/pdf-cover.html`, and rebuild the PDF.
 2. Merge, and wait for the tests to pass.
-3. Run `pwsh tools/Build-Release.ps1`. It refuses to build if the versions differ, and writes the ZIP and its checksum to `dist/`.
+3. Run `pwsh tools/Build-Release.ps1`. It refuses to build if the versions differ, and writes the ZIP and its checksum to `dist/`. (**Code > Download ZIP** is separate: `.gitattributes` limits it to the script and the PDF.)
 4. Create the release `v<version>` with both files. Keep the name `WS1UEM-DeviceLogs.zip`: the README's download link depends on it.

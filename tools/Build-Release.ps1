@@ -16,9 +16,20 @@ try {
 
     New-Item -ItemType Directory ./dist -Force | Out-Null
     $zip = './dist/WS1UEM-DeviceLogs.zip'
-    git archive --format=zip --prefix="WS1UEM-DeviceLogs-$version/" -o $zip HEAD -- WS1UEM-DeviceLogs.ps1 README.md LICENSE CHANGELOG.md NOTICE.md SECURITY.md CONTRIBUTING.md docs examples tests tools
+    # .gitattributes limits GitHub's own ZIP to the script and the PDF. Archive from a
+    # temporary clone that switches those rules off, so this ZIP has everything.
+    $clone = Join-Path ([IO.Path]::GetTempPath()) "ws1logs-release-$([guid]::NewGuid().ToString('n'))"
+    git clone --quiet --bare . $clone
+    if ($LASTEXITCODE) { throw 'git clone failed.' }
+    New-Item -ItemType Directory (Join-Path $clone 'info') -Force | Out-Null
+    Set-Content (Join-Path $clone 'info/attributes') '* -export-ignore'
+    $zipFull = Join-Path (Resolve-Path ./dist) 'WS1UEM-DeviceLogs.zip'
+    git -C $clone archive --format=zip --prefix="WS1UEM-DeviceLogs-$version/" -o $zipFull HEAD -- WS1UEM-DeviceLogs.ps1 README.md LICENSE CHANGELOG.md NOTICE.md SECURITY.md CONTRIBUTING.md docs examples tests tools
     if ($LASTEXITCODE) { throw 'git archive failed.' }
     "$((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())  WS1UEM-DeviceLogs.zip" | Set-Content "$zip.sha256" -Encoding ascii
     Write-Host "Built $zip for version $version"
 }
-finally { Pop-Location }
+finally {
+    if ($clone -and (Test-Path $clone)) { Remove-Item $clone -Recurse -Force }
+    Pop-Location
+}

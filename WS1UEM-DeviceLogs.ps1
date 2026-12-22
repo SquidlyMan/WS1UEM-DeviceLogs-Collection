@@ -10,14 +10,29 @@
 
     Supports Workspace ONE UEM 2410 and newer.
 
-    Run  ./WS1UEM-DeviceLogs.ps1 -Help  for full, colorized usage.
+    Run  pwsh ./WS1UEM-DeviceLogs.ps1 -Help  for full, colorized usage.
 
     Copyright (c) 2026 Dean Flaming
     SPDX-License-Identifier: MIT
-    Released under the MIT License: free to use, change and share, provided the
-    copyright and license notice stay with it, and provided "as is", without
-    warranty of any kind. Full text: the LICENSE file that comes with this
-    script, or https://opensource.org/license/mit
+    MIT License:
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
 
     Independent community tool. Not an Omnissa product; not provided, endorsed
     or supported by Omnissa. It uses undocumented console endpoints that a UEM
@@ -113,7 +128,7 @@ $Script:Bound = $PSBoundParameters
 # REGION  Constants & module state
 # ===========================================================================
 $Script:AppName      = 'WS1UEM-DeviceLogs'
-$Script:AppVersion   = '1.0.1'
+$Script:AppVersion   = '1.0.2'
 $Script:Width        = 78
 $Script:ConfigDir    = Join-Path $HOME '.ws1uemlogs'
 $Script:SecretValues = [System.Collections.Generic.List[string]]::new()
@@ -175,7 +190,7 @@ $Script:Exit = @{
 $Script:KnownReleases = @('2410', '2506', '2508', '2509', '2602', '2604')
 # Releases with no shipped REST collection here, but which this tool has been
 # exercised against live (device lookup/search/request/eventlog/sources+console).
-$Script:FieldValidated = @('2609')
+$Script:FieldValidated = @('2609', '2701')
 $Script:MinRelease     = '2410'
 
 $Script:ApiMatrix = @{
@@ -412,10 +427,10 @@ function Show-Help {
     Write-Host ''
 
     Write-Bar ' USAGE' -Fg Black -Bg Gray
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1                     # guided wizard (default)' -ForegroundColor White
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1 -Setup [-Environment <name>]' -ForegroundColor White
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1 -SerialNumber <sn> [-DownloadOnly] [opts]' -ForegroundColor White
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1 -Pipeline -Environment <env> -Udid <udid>' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1                     # guided wizard (default)' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Setup [-Environment <name>]' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -SerialNumber <sn> [-DownloadOnly] [opts]' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Pipeline -Environment <env> -Udid <udid>' -ForegroundColor White
     Write-Host ''
 
     Write-Bar ' MODES / ACTIONS  (choose at most one action)' -Fg White -Bg DarkCyan
@@ -429,7 +444,7 @@ function Show-Help {
     Write-Host ''
 
     Write-Bar ' SUPPORTED UEM RELEASES / API VERSIONS' -Fg White -Bg DarkCyan
-    foreach ($l in (Wrap-Text 'Verified against the official REST collections for 2410, 2506, 2508, 2509, 2602 and 2604. Every endpoint this tool uses is version 1 in all of them, except device search which offers v1/v2/v3 everywhere -- the client prefers v3 and steps down to v2/v1 if a tenant rejects it. At connect the tool reads /system/info to detect the release, logs it, and warns but continues if it is outside that set (so newer tenants keep working).' ($Script:Width - 4))) { Write-Host "  $l" -ForegroundColor Gray }
+    foreach ($l in (Wrap-Text 'Verified against the official REST collections for 2410, 2506, 2508, 2509, 2602 and 2604. Also run live on 2609 and 2701. Every endpoint this tool uses is version 1 in all of them, except device search which offers v1/v2/v3 everywhere -- the client prefers v3 and steps down to v2/v1 if a tenant rejects it. At connect the tool reads /system/info to detect the release, logs it, and warns but continues if it is outside that set (so newer tenants keep working).' ($Script:Width - 4))) { Write-Host "  $l" -ForegroundColor Gray }
     Write-Host ''
     Write-Host '    endpoint                                      version(s)  releases' -ForegroundColor DarkGray
     Write-Host '    GET  /mdm/devices (searchby+id)               v1          2410-2604' -ForegroundColor Gray
@@ -509,19 +524,19 @@ function Show-Help {
 
     Write-Bar ' EXAMPLES' -Fg Black -Bg Gray
     Write-Host '  # first-time setup of a reusable profile' -ForegroundColor DarkGray
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1 -Setup -Environment lab' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Setup -Environment lab' -ForegroundColor White
     Write-Host ''
     Write-Host '  # DEFAULT: request logs from a device (collect later)' -ForegroundColor DarkGray
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1 -Environment lab -SerialNumber ABC1234' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -SerialNumber ABC1234' -ForegroundColor White
     Write-Host ''
     Write-Host '  # later: check UEM and download whatever has uploaded' -ForegroundColor DarkGray
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1 -Environment lab -Udid ABC123 -DownloadOnly' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -Udid ABC123 -DownloadOnly' -ForegroundColor White
     Write-Host ''
     Write-Host '  # list a user''s devices and choose one to request from' -ForegroundColor DarkGray
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1 -Environment lab -User jsmith' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -User jsmith' -ForegroundColor White
     Write-Host ''
     Write-Host '  # unattended end-to-end: request, sync, wait, download' -ForegroundColor DarkGray
-    Write-Host '  ./WS1UEM-DeviceLogs.ps1 -Pipeline -Environment lab -Udid ABC123 \' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Pipeline -Environment lab -Udid ABC123 \' -ForegroundColor White
     Write-Host '      -AllSources -TimeoutSeconds 1200' -ForegroundColor White
     Write-Host ''
 
@@ -775,7 +790,7 @@ function Resolve-Settings {
 
     if ($errs.Count -gt 0) {
         $msg = "Cannot continue -- the following settings are missing or invalid:`n" + (($errs | ForEach-Object { "  - $_" }) -join "`n")
-        Stop-Friendly $msg $Script:Exit.Usage "Run ./WS1UEM-DeviceLogs.ps1 -Help for the full list, or -Setup to store settings."
+        Stop-Friendly $msg $Script:Exit.Usage "Run pwsh ./WS1UEM-DeviceLogs.ps1 -Help for the full list, or -Setup to store settings."
     }
 
     # normalise ApiUrl -> base + /API
@@ -946,7 +961,7 @@ function Stop-AuthFailure {
             'The Authorization header was missing or malformed -- check -Username/-Password (or the saved profile).'
         }
         else {
-            "Most likely the admin password EXPIRED or the account is LOCKED OUT, or the REST API key (aw-tenant-code) was regenerated. Check Accounts > Administrators in the console, then re-run: ./WS1UEM-DeviceLogs.ps1 -Setup -Environment <env>. Do NOT keep re-running while locked -- each attempt can extend the lockout."
+            "Most likely the admin password EXPIRED or the account is LOCKED OUT, or the REST API key (aw-tenant-code) was regenerated. Check Accounts > Administrators in the console, then re-run: pwsh ./WS1UEM-DeviceLogs.ps1 -Setup -Environment <env>. Do NOT keep re-running while locked -- each attempt can extend the lockout."
         }
     Stop-Friendly ("Authentication rejected (HTTP 401$(if ($code) { ", errorCode $code" })) on $Path.$detail") $Script:Exit.Auth $hint
 }
@@ -1749,7 +1764,7 @@ function Invoke-DeviceAction {
         Write-Host '  The device uploads its logs the next time it checks in. Collect with:' -ForegroundColor Gray
         $envArg = if ($S.ProfileName) { "-Environment $($S.ProfileName) " } else { '' }
         $idArg  = if ($Device.Id) { "-DeviceId $($Device.Id)" } else { "-DeviceUuid $($Device.Uuid)" }
-        Write-Host "    ./WS1UEM-DeviceLogs.ps1 $envArg$idArg -DownloadOnly" -ForegroundColor White
+        Write-Host "    pwsh ./WS1UEM-DeviceLogs.ps1 $envArg$idArg -DownloadOnly" -ForegroundColor White
     }
     elseif ($S.Action -eq 'StopLog') {
         Write-Bar (" LOG CAPTURE STOPPED -- $($Device.Name)") -Fg White -Bg DarkGreen

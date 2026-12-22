@@ -1,6 +1,6 @@
 % WS1UEM-DeviceLogs — Administrator Guide
 % Requesting and downloading device logs from Omnissa Workspace ONE UEM
-% Version 1.0.1 · Supports Workspace ONE UEM 2410 and newer
+% Version 1.0.2 · Supports Workspace ONE UEM 2410 and newer
 
 ---
 
@@ -134,6 +134,10 @@ automation, skip the wizard by passing an action and a device selector directly
 
 * **PowerShell 7.1 or later** (`pwsh`); a currently supported release is best. Check
   with `pwsh -Version`. Windows PowerShell 5.1 does not work.
+* **Run every command in this guide at a PowerShell 7 prompt.** On macOS and Linux
+  type `pwsh` first, or put `pwsh` in front of a one-line command. In zsh or bash,
+  `./WS1UEM-DeviceLogs.ps1` alone fails with a *syntax error*. A list,
+  such as `-Source Agent,System`, works only at the PowerShell prompt.
 * Network access to your Workspace ONE UEM REST API host
   (for example `https://asNNNN.awmdm.com`).
 * A **Basic** API admin account (username + password) **plus** the tenant's
@@ -145,7 +149,8 @@ automation, skip the wizard by passing an action and a device selector directly
   is a role with *Device Read*, *Device Commands*, and *Device Log* privileges.
 * **Workspace ONE UEM 2410 or newer.** Every REST call the tool makes was
   checked against the official collections for **2410, 2506, 2508, 2509, 2602
-  and 2604** — see the next section for the full matrix.
+  and 2604** — see the next section for the full matrix. The tool has also
+  completed live runs on 26.09 and 27.01.
 
 ---
 
@@ -180,7 +185,8 @@ version in that release.
   (HTTP 406/415, or a 400 naming the version). The winning version is cached, so
   negotiation costs at most one extra call per endpoint per run.
 * **Unknown releases — warn and proceed.** A release outside the matrix is
-  logged with a warning and the run continues on v1/v3. Newer tenants keep
+  logged with a warning and the run continues on v1/v3. On 2609 and 2701, where the
+  tool has been run live, it logs a note instead. Newer tenants keep
   working; anything older than 2410 warns that the endpoints may not exist.
 * **Overrides.** `-UemVersion 2604` pins the release instead of detecting it;
   `-NoVersionCheck` skips the `/system/info` probe entirely.
@@ -207,7 +213,7 @@ version in that release.
 
 > **Console endpoints are not covered by this matrix.** The attachment
 > download uses undocumented console routes discovered on 26.09 and validated on
-> 2604. They are not in any REST collection and can change in any upgrade; they
+> 2604 and 27.01. They are not in any REST collection and can change in any upgrade; they
 > can only be corrected as breakage is found on other versions.
 
 ## Payload shape differences
@@ -804,7 +810,7 @@ Switches: `-CollectAttachments` (Documents / the log ZIPs), `-IncludeImages`
 | HTTP 401 / *"Authentication rejected"* | The tenant rejected the credential. The tool now **stops on the first 401** and prints UEM's own `errorCode`/`message`. `errorCode 1005` = wrong password, **expired password**, or a **locked-out admin account**; `errorCode 1003` = the `Authorization` header was missing/malformed. Fix the account in **Accounts > Administrators**, then re-run `-Setup -Environment <env>` to store the new password. |
 | Account keeps re-locking | Every authenticated call is a login attempt. Do **not** re-run the tool while the account is locked — unlock (or wait out the lockout window) first, then run once. |
 | HTTP 403 | Authentication succeeded but the API role lacks Device / Device-Command / Device-Log privileges. |
-| *"UEM … is newer than the verified matrix"* | Informational. The tenant is newer than 2604; the endpoints used are stable v1/v3 APIs and the run continues. Pin with `-UemVersion` or silence the probe with `-NoVersionCheck`. |
+| *"UEM … is newer than the verified matrix"* | Informational. The tenant is newer than 2604 and is not 2609 or 2701, where the tool has been run live; the endpoints used are stable v1/v3 APIs and the run continues. Pin with `-UemVersion` or silence the probe with `-NoVersionCheck`. |
 | *"Could not read /system/info"* | The API role cannot read system info. Harmless — the tool falls back to its default API versions. |
 | *"device search: tenant rejected v3; using API v1"* | Normal negotiation on a tenant that does not accept search v3. No action needed. |
 | *"The console sent the request back to its login page"* / *"session expired"* | The console did not accept the login, or the admin uses SSO/MFA. Use a Basic (non-SSO) admin, or paste a fresh `-ConsoleCookie`. Exit code `2`. |

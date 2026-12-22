@@ -59,7 +59,10 @@ Describe 'The script itself' {
         $e = $null; [void][Management.Automation.Language.Parser]::ParseFile($Tool, [ref]$null, [ref]$e); $e.Count | Should -Be 0
     }
     It 'names its license' {
-        (Get-Content $Tool -TotalCount 45) -join "`n" | Should -Match 'SPDX-License-Identifier: MIT'
+        $head = (Get-Content $Tool -TotalCount 45) -join ' ' -replace '\s+', ' '
+        $head | Should -Match 'SPDX-License-Identifier: MIT'
+        $full = (Get-Content (Join-Path $Root 'LICENSE') | Select-Object -Skip 4) -join ' ' -replace '\s+', ' '
+        $head.Contains($full.Trim()) | Should -BeTrue -Because 'the script is also handed out without the LICENSE file'
         Get-Content (Join-Path $Root 'LICENSE') -TotalCount 1 | Should -Be 'MIT License'
     }
     It 'shows help, with the version the changelog lists first' {
@@ -86,6 +89,16 @@ Describe 'The script itself' {
 }
 
 Describe 'Repository hygiene' {
+    It 'keeps the GitHub ZIP to the script and the PDF guide' {
+        if (-not (Test-Path (Join-Path $Root '.git'))) { Set-ItResult -Skipped -Because 'this is not a git clone'; return }
+        $tar = Join-Path $Work 'github.zip'
+        git -C $Root archive --worktree-attributes --format=zip -o $tar HEAD
+        $z = [IO.Compression.ZipFile]::OpenRead($tar)
+        try { @($z.Entries | Where-Object Name).FullName | Sort-Object | Should -Be @('docs/WS1UEM-DeviceLogs_Guide.pdf', 'WS1UEM-DeviceLogs.ps1') } finally { $z.Dispose() }
+    }
+    It 'tells people to start the script with pwsh' {
+        [regex]::Matches((Get-Content $Tool -Raw), '(?<!pwsh )\./WS1UEM-DeviceLogs\.ps1').Count | Should -Be 0
+    }
     It 'holds no tenant host, private address, e-mail address or home folder' {
         $bad = @(
             '(?i)\b(?:as|cn)(?!0000)\d{3,}\b'                                     # tenant number other than the 0000 placeholder
@@ -168,8 +181,12 @@ Describe 'REST API' {
         @(Get-Requests | Where-Object Path -like '*stopdevicelog').Count | Should -Be 1
     }
     It 'warns about, and continues on, a release outside the matrix' {
-        Set-Mock @{ Release = '27.1.0.0' }
+        Set-Mock @{ Release = '28.1.0.0' }
         $r = Invoke-Tool '-SerialNumber', 'ABC1234'; $r.Code | Should -Be 0; $r.Text | Should -Match 'newer than the verified matrix'
+    }
+    It 'does not warn on a release it has been run on live' {
+        Set-Mock @{ Release = '27.1.0.0' }
+        $r = Invoke-Tool '-SerialNumber', 'ABC1234'; $r.Code | Should -Be 0; $r.Text | Should -Match 'field-validated'; $r.Text | Should -Not -Match 'newer than the verified matrix'
     }
     It 'stops after the first 401 with exit code 2' {
         Set-Mock @{ Auth401 = $true }

@@ -21,7 +21,9 @@ It is also meant as a worked example. The [API integrations](docs/API-Integratio
 
 **[Download the latest release as a ZIP](https://github.com/SquidlyMan/WS1UEM-DeviceLogs-Collection/releases/latest/download/WS1UEM-DeviceLogs.zip)**. It holds the script, the PDF guide, these documents and the examples. Every version, with checksums, is on the [Releases](https://github.com/SquidlyMan/WS1UEM-DeviceLogs-Collection/releases) page.
 
-To get the whole repository, tests included, choose **Code > Download ZIP** above, or clone it:
+Want only the tool? **Code > Download ZIP** above holds just the script and, in `docs/`, the PDF guide.
+
+To get the whole repository, tests included, clone it:
 
 ```powershell
 git clone https://github.com/SquidlyMan/WS1UEM-DeviceLogs-Collection.git
@@ -47,6 +49,8 @@ There is nothing to install. The tool is one file, `WS1UEM-DeviceLogs.ps1`, and 
 | **Network** | HTTPS to your API host (`asNNNN.awmdm.com`) and console host (`cnNNNN.awmdm.com`) |
 
 ## Quick start
+
+**Run these at a PowerShell 7 prompt.** On macOS and Linux, type `pwsh` first. Or put `pwsh` in front of a one-line command: `pwsh ./WS1UEM-DeviceLogs.ps1`. In zsh or bash, `./WS1UEM-DeviceLogs.ps1` alone does not work. A list, such as `-Source Agent,System`, works only at the PowerShell prompt.
 
 ```powershell
 # 1. Save your connection once. It asks for the tenant number, account and API key.
@@ -180,7 +184,7 @@ The console hands out attachments only to a signed-in administrator session. OAu
 
 ### Supported releases
 
-The REST endpoints were compared with the official collections for UEM **2410, 2506, 2508, 2509, 2602 and 2604**, and live runs were on **26.09**. The script reads the release when it connects, picks the best API version the tenant accepts, and on an unknown release warns and carries on. Details: [API versions by release](docs/API-Integrations.md#api-versions-by-release).
+The REST endpoints were compared with the official collections for UEM **2410, 2506, 2508, 2509, 2602 and 2604**, and full live runs were on **26.09** and **27.01**. The script reads the release when it connects, picks the best API version the tenant accepts, and on an unknown release warns and carries on. Details: [API versions by release](docs/API-Integrations.md#api-versions-by-release).
 
 ## Output and logs
 
@@ -219,9 +223,9 @@ More, and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## What has been tested
 
-- **Live:** the full run, from request to downloaded ZIP, on a UEM 26.09 tenant with a Mac (438.8 KB Hub log, about 6 minutes). Lookups, log requests and check-in on Apple and Windows devices.
+- **Live:** the full run, from request to downloaded ZIP, with a Mac, on UEM 26.09 (1.0.0) and on 27.01 (1.0.1). Each took about 6 minutes. Lookups, log requests and check-in on Apple and Windows devices.
 - **Offline:** an automated suite runs the script against a mock UEM server on Windows, macOS and Linux for every change.
-- **Not proven live:** version 1.0.1 itself, log ZIPs from devices other than a Mac, the stop command, images, links and cookie sign-in, among others.
+- **Not proven live:** log ZIPs from devices other than a Mac, the stop command, images, links and cookie sign-in, among others.
 
 The [testing document](docs/Testing.md) has the dates, results, the full list of what is not proven, and how to run the tests.
 
@@ -279,7 +283,7 @@ The [guide](docs/WS1UEM-DeviceLogs_Guide.md#troubleshooting) has more.
 
 ## Versioning
 
-Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.1**.
+Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.2**.
 
 ## License and support
 
