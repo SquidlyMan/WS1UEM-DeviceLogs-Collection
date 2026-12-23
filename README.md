@@ -184,7 +184,7 @@ The console hands out attachments only to a signed-in administrator session. OAu
 
 ### Supported releases
 
-The REST endpoints were compared with the official collections for UEM **2410, 2506, 2508, 2509, 2602 and 2604**, and full live runs were on **26.09** and **27.01**. The script reads the release when it connects, picks the best API version the tenant accepts, and on an unknown release warns and carries on. Details: [API versions by release](docs/API-Integrations.md#api-versions-by-release).
+The REST endpoints were compared with the official collections for UEM **2410, 2506, 2508, 2509, 2602 and 2604**, and the tool was tested live on **26.07** and **26.10** (version 1.0.0) and on **27.01-beta** (version 1.0.1). The script reads the release when it connects, picks the best API version the tenant accepts, and on an unknown release warns and carries on. Details: [API versions by release](docs/API-Integrations.md#api-versions-by-release).
 
 ## Output and logs
 
@@ -223,9 +223,10 @@ More, and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## What has been tested
 
-- **Live:** the full run, from request to downloaded ZIP, with a Mac, on UEM 26.09 (1.0.0) and on 27.01 (1.0.1). Each took about 6 minutes. Lookups, log requests and check-in on Apple and Windows devices.
+- **Live, version 1.0.0**, on UEM 26.07 and 26.10: log ZIPs from Windows, iOS/iPadOS, Android and macOS devices; the stop command; all previous logs; image and link attachments; sign-in with a browser cookie. The tool was run on macOS, and on Windows with PowerShell 7.
+- **Live, version 1.0.1**, on UEM 27.01-beta: the full run, from request to downloaded ZIP, with a Mac. It took about 6 minutes.
 - **Offline:** an automated suite runs the script against a mock UEM server on Windows, macOS and Linux for every change.
-- **Not proven live:** log ZIPs from devices other than a Mac, the stop command, images, links and cookie sign-in, among others.
+- **Not proven live:** version 1.0.2 itself, log ZIPs from Linux devices, running the tool on Linux, and on-premises UEM, among others.
 
 The [testing document](docs/Testing.md) has the dates, results, the full list of what is not proven, and how to run the tests.
 

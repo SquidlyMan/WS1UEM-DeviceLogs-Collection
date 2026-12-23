@@ -10,7 +10,14 @@ There are three kinds of evidence, and they are not worth the same:
 
 ## 1. Live tests
 
-One cloud-hosted lab tenant, run from macOS: on **Workspace ONE UEM 26.09** up to August, and on **27.01** (27.1.10150.0) in December. Dates are 2026.
+| Tool | Workspace ONE UEM releases tested |
+|---|---|
+| 1.0.0 | **26.07** and **26.10** |
+| 1.0.1 | **27.01-beta** (27.1.10150.0) |
+
+### Dated runs
+
+One cloud-hosted lab tenant, run from macOS. Dates are 2026.
 
 | Date | What was run | Tool | Result |
 |---|---|---|---|
@@ -22,10 +29,21 @@ One cloud-hosted lab tenant, run from macOS: on **Workspace ONE UEM 26.09** up t
 | **Aug 7** | **Full pipeline with console collection, one Mac:** console sign-in, baseline of 8 attachments, request, check-in, wait, download, `-FinishOnFirstLog` | 1.0.0 | **Worked: a 438.8 KB `Hub_Complete_Report` ZIP, about 6 minutes after the request** |
 | Aug 20 | Rejected credentials (`401`, `errorCode` 1005 and 1003) | 1.0.0 | Showed that the tool kept calling after a `401`; it now stops at the first |
 | Aug 20 | Pipeline **without** `-CollectAttachments`, one Mac, 15 minutes | 1.0.0 | Timed out, as expected: the REST API never returned the Hub log |
-| Dec 21 | Expired admin password on 27.01 (`401`, `errorCode` 1035) | 1.0.1 | Worked: stopped after one call and showed UEM's reason |
-| **Dec 21** | **Full pipeline with console collection on UEM 27.01, one Mac:** lookup by serial number, console sign-in, empty baseline, request, `SyncDevice`, wait, download, `-FinishOnFirstLog` | 1.0.1 | **Worked: a 962 KB `Hub_Complete_Report` ZIP, about 6 minutes after the request.** The REST API returned no log here either |
+| Dec 21 | Expired admin password on 27.01-beta (`401`, `errorCode` 1035) | 1.0.1 | Worked: stopped after one call and showed UEM's reason |
+| **Dec 21** | **Full pipeline with console collection on UEM 27.01-beta, one Mac:** lookup by serial number, console sign-in, empty baseline, request, `SyncDevice`, wait, download, `-FinishOnFirstLog` | 1.0.1 | **Worked: a 962 KB `Hub_Complete_Report` ZIP, about 6 minutes after the request.** The REST API returned no log here either |
 
 The author also checked the console attachment pages on **UEM 26.04**.
+
+### Also tested live with 1.0.0
+
+Reported by the author. Dates and a breakdown by UEM release are not recorded here.
+
+- Log ZIPs from **Windows, iOS/iPadOS, Android and macOS** devices.
+- The tool run on **Windows** with PowerShell 7.
+- Stopping a log capture (`-StopDeviceLog`).
+- Downloading all previous logs (`-AllPreviousLogs`).
+- Image and link attachments (`-IncludeImages`, `-IncludeLinks`).
+- Signing in with a browser cookie (`-ConsoleCookie`).
 
 ## 2. Offline tests
 
@@ -63,14 +81,14 @@ Every REST endpoint the tool calls was looked up in the official collections of 
 
 These are built, and most are tested offline, but no run against a real tenant is on record:
 
+- Version 1.0.2 itself.
 - The individual fixes in 1.0.1, such as the check for a refused console sign-in.
-- Any UEM release other than 26.09 and 27.01 with the script. (On 26.04 only the console pages were checked.)
-- A log ZIP from a Windows, iOS, Android or Linux **device**. The proven download is from a Mac.
-- `-StopDeviceLog`, `-ConsoleCookie`, `-IncludeImages`, `-IncludeLinks`, `-AllPreviousLogs`.
+- Any UEM release not listed as tested [above](#1-live-tests). (On 26.04 only the console pages were checked.)
+- A log ZIP from a Linux **device**.
 - A REST download that returned data: `sources/…/logs` was always empty on the lab tenant.
 - Waiting for late files past the first one (the default without `-FinishOnFirstLog`).
 - An on-premises UEM, or a console host that does not follow the `cnNNNN` pattern (`-ConsoleUrl`).
-- Running the tool on Windows or Linux against a real tenant. The offline tests do run there.
+- Running the tool on Linux against a real tenant. The offline tests do run there.
 
 If you try one of these, an issue saying what happened, with your UEM release and device platform, is very welcome.
 
