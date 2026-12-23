@@ -1,6 +1,6 @@
 % WS1UEM-DeviceLogs — Administrator Guide
 % Requesting and downloading device logs from Omnissa Workspace ONE UEM
-% Version 1.0.3 · Supports Workspace ONE UEM 2410 and newer
+% Version 1.0.4 · Supports Workspace ONE UEM 2410 and newer
 
 ---
 
@@ -125,7 +125,7 @@ wizard that walks you through everything and **confirms before doing anything**:
 After a **Request** run the wizard prints, per device, the exact command to pull
 the logs later, for example:
 
-    ./WS1UEM-DeviceLogs.ps1 -Environment lab -DeviceId 123 -DownloadOnly
+    pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -DeviceId 123 -DownloadOnly -CollectAttachments
 
 The wizard supports **multiple devices** in one run; each is processed in turn,
 and a batch keeps going even if one device has nothing to download yet. For

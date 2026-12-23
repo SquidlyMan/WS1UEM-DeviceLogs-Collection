@@ -228,7 +228,7 @@ More, and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 - **Live, version 1.0.0**, on UEM 26.07 and 26.10: log ZIPs from Windows, iOS/iPadOS, Android and macOS devices; the stop command; all previous logs; image and link attachments; sign-in with a browser cookie. The tool was run on macOS, and on Windows with PowerShell 7.
 - **Live, version 1.0.1**, on UEM 27.01-beta: the full run, from request to downloaded ZIP, with a Mac. It took about 6 minutes.
 - **Offline:** an automated suite runs the script against a mock UEM server on Windows, macOS and Linux for every change.
-- **Not proven live:** versions 1.0.2 and 1.0.3 themselves, log ZIPs from Linux devices, running the tool on Linux, and on-premises UEM, among others.
+- **Not proven live:** versions 1.0.2 to 1.0.4 themselves, log ZIPs from Linux devices, running the tool on Linux, and on-premises UEM, among others.
 
 The [testing document](docs/Testing.md) has the dates, results, the full list of what is not proven, and how to run the tests.
 
@@ -287,7 +287,7 @@ The [guide](docs/WS1UEM-DeviceLogs_Guide.md#troubleshooting) has more.
 
 ## Versioning
 
-Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.3**.
+Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.4**.
 
 ## License and support
 

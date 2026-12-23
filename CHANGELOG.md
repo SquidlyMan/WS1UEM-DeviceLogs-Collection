@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). The number is that of `WS1UEM-DeviceLogs.ps1`, which `-Help` shows.
 
+## 1.0.4 - 2026-12-22
+
+### Fixed
+
+- **The follow-up command shown after a log request did not download the log ZIPs.** It lacked `-CollectAttachments`, so it checked only the REST API. The command now includes it.
+
 ## 1.0.3 - 2026-12-22
 
 ### Changed

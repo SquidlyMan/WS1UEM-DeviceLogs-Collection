@@ -196,6 +196,11 @@ Describe 'REST API' {
 
 Describe 'Console attachments' {
     BeforeEach { Invoke-RestMethod "$Base/__reset" | Out-Null }
+    It 'shows a follow-up command after a request that downloads the ZIPs' {
+        $r = Invoke-Tool '-SerialNumber', 'ABC1234'; $r.Code | Should -Be 0
+        $m = [regex]::Match($r.Text, '(?m)^\s*pwsh \./WS1UEM-DeviceLogs\.ps1 (.+?)\s*$'); $m.Success | Should -BeTrue
+        (Invoke-Tool ($m.Groups[1].Value -split ' ')).Code | Should -Be 0; (Get-Files '*.zip').Count | Should -BeGreaterThan 0
+    }
     It 'signs in, asks as XHR, and takes only the newest upload' {
         (Invoke-Tool '-SerialNumber', 'ABC1234', '-CollectAttachments').Code | Should -Be 0
         (Get-Files '*.zip').Name | Sort-Object | Should -Be @('Hub_Complete_Report-2026-01-02_10-00-00.zip', 'Other_Processes_Complete_Report-2026-01-02_10-00-00.zip')

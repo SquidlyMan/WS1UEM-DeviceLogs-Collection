@@ -128,7 +128,7 @@ $Script:Bound = $PSBoundParameters
 # REGION  Constants & module state
 # ===========================================================================
 $Script:AppName      = 'WS1UEM-DeviceLogs'
-$Script:AppVersion   = '1.0.3'
+$Script:AppVersion   = '1.0.4'
 $Script:Width        = 78
 $Script:ConfigDir    = Join-Path $HOME '.ws1uemlogs'
 $Script:SecretValues = [System.Collections.Generic.List[string]]::new()
@@ -1764,7 +1764,9 @@ function Invoke-DeviceAction {
         Write-Host '  The device uploads its logs the next time it checks in. Collect with:' -ForegroundColor Gray
         $envArg = if ($S.ProfileName) { "-Environment $($S.ProfileName) " } else { '' }
         $idArg  = if ($Device.Id) { "-DeviceId $($Device.Id)" } else { "-DeviceUuid $($Device.Uuid)" }
-        Write-Host "    pwsh ./WS1UEM-DeviceLogs.ps1 $envArg$idArg -DownloadOnly" -ForegroundColor White
+        # the log ZIPs come from the console, which needs the numeric device id
+        $zipArg = if ($Device.Id) { ' -CollectAttachments' } else { '' }
+        Write-Host "    pwsh ./WS1UEM-DeviceLogs.ps1 $envArg$idArg -DownloadOnly$zipArg" -ForegroundColor White
     }
     elseif ($S.Action -eq 'StopLog') {
         Write-Bar (" LOG CAPTURE STOPPED -- $($Device.Name)") -Fg White -Bg DarkGreen
