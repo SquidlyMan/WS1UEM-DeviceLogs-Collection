@@ -167,7 +167,7 @@ POST /AirWatch/Login/Login/Login-User     UserName, Password, __RequestVerificat
 
 Each page carries a new anti-forgery token and `Hash` in hidden fields, and the next post must send them back. The session cookies are kept in memory for the rest of the run and are never written to disk.
 
-This works for a **Basic** administrator only. An SSO or MFA administrator can sign in with a browser and pass that session's cookie with `-ConsoleCookie`. OAuth client credentials cannot sign in to the console, which is why the tool does not offer OAuth.
+This works for a **Basic** administrator only. If SSO or MFA blocks it, sign in with a browser and pass that session's cookie with `-ConsoleCookie`. The cookie covers the console only: the REST calls still need a Basic account and the API key. OAuth client credentials cannot sign in to the console, which is why the tool does not offer OAuth.
 
 ### 2. List a device's attachments
 
@@ -221,7 +221,7 @@ Checked by reading the official Workspace ONE UEM REST collections of each relea
 
 ## Behaviour worth knowing
 
-Found while building this, on a live 26.09 tenant:
+Found while building this, on a live tenant:
 
 - **`friendly_name` in search v3 did not work.** It is documented as a name filter, but returned no rows for part of a name and for the exact full name, while the same query without it returned every device. The tool never sends it.
 - **Search v3 changes the shape of the answer.** `DeviceFriendlyName` becomes `device_friendly_name`, and the platform `AppleOsX` becomes `APPLE_OS_X`. The tool reads both.

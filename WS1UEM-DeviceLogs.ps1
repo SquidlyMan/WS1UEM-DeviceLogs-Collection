@@ -128,7 +128,7 @@ $Script:Bound = $PSBoundParameters
 # REGION  Constants & module state
 # ===========================================================================
 $Script:AppName      = 'WS1UEM-DeviceLogs'
-$Script:AppVersion   = '1.0.2'
+$Script:AppVersion   = '1.0.3'
 $Script:Width        = 78
 $Script:ConfigDir    = Join-Path $HOME '.ws1uemlogs'
 $Script:SecretValues = [System.Collections.Generic.List[string]]::new()
@@ -189,8 +189,8 @@ $Script:Exit = @{
 # ---------------------------------------------------------------------------
 $Script:KnownReleases = @('2410', '2506', '2508', '2509', '2602', '2604')
 # Releases with no shipped REST collection here, but which this tool has been
-# exercised against live (device lookup/search/request/eventlog/sources+console).
-$Script:FieldValidated = @('2609', '2701')
+# tested on live (see docs/Testing.md). 2701 was tested as a beta.
+$Script:FieldValidated = @('2607', '2610', '2701')
 $Script:MinRelease     = '2410'
 
 $Script:ApiMatrix = @{
@@ -444,7 +444,7 @@ function Show-Help {
     Write-Host ''
 
     Write-Bar ' SUPPORTED UEM RELEASES / API VERSIONS' -Fg White -Bg DarkCyan
-    foreach ($l in (Wrap-Text 'Verified against the official REST collections for 2410, 2506, 2508, 2509, 2602 and 2604. Also run live on 2609 and 2701. Every endpoint this tool uses is version 1 in all of them, except device search which offers v1/v2/v3 everywhere -- the client prefers v3 and steps down to v2/v1 if a tenant rejects it. At connect the tool reads /system/info to detect the release, logs it, and warns but continues if it is outside that set (so newer tenants keep working).' ($Script:Width - 4))) { Write-Host "  $l" -ForegroundColor Gray }
+    foreach ($l in (Wrap-Text 'Verified against the official REST collections for 2410, 2506, 2508, 2509, 2602 and 2604. Every endpoint this tool uses is version 1 in all of them, except device search which offers v1/v2/v3 everywhere -- the client prefers v3 and steps down to v2/v1 if a tenant rejects it. At connect the tool reads /system/info to detect the release, logs it, and warns but continues if it is outside that set (so newer tenants keep working). Also tested live on 2607, 2610 and 2701 (beta).' ($Script:Width - 4))) { Write-Host "  $l" -ForegroundColor Gray }
     Write-Host ''
     Write-Host '    endpoint                                      version(s)  releases' -ForegroundColor DarkGray
     Write-Host '    GET  /mdm/devices (searchby+id)               v1          2410-2604' -ForegroundColor Gray
@@ -505,7 +505,7 @@ function Show-Help {
     Write-Opt '-ConsoleUrl <url>'    'Console host (https://cnNNNN.awmdm.com). Derived from -ApiUrl if omitted.'
     Write-Opt '-ConsoleUser <u>'     'Console admin username (defaults to the Basic -Username).'
     Write-Opt '-ConsolePassword <p>' 'Console admin password (defaults to the Basic -Password).'
-    Write-Opt '-ConsoleCookie <c>'   'Paste a browser session cookie instead of logging in (SSO/MFA admins).'
+    Write-Opt '-ConsoleCookie <c>'   'Paste a browser session cookie for the console sign-in, for example when SSO or MFA blocks it. The REST API still needs a Basic -Username/-Password and -TenantCode.'
     Write-Host ''
 
     Write-Bar ' OUTPUT / LOGGING' -Fg White -Bg DarkCyan
@@ -1058,7 +1058,7 @@ function Search-Devices {
     # three exist in 2410-2604); v3 uses snake_case query params (page_size).
     #
     # NOTE on -FriendlyName: search v3 documents a server-side friendly_name
-    # filter, but on a live 26.09 tenant it returned ZERO rows for both a
+    # filter, but on a live tenant it returned ZERO rows for both a
     # substring AND the device's exact full name, while the same query without
     # it returned every device. Sending it would silently break name lookups,
     # so the name match is ALWAYS applied client-side by the caller (which also

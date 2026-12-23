@@ -184,8 +184,8 @@ Describe 'REST API' {
         Set-Mock @{ Release = '28.1.0.0' }
         $r = Invoke-Tool '-SerialNumber', 'ABC1234'; $r.Code | Should -Be 0; $r.Text | Should -Match 'newer than the verified matrix'
     }
-    It 'does not warn on a release it has been run on live' {
-        Set-Mock @{ Release = '27.1.0.0' }
+    It 'does not warn on <_>, a release it was tested on live' -ForEach '26.7.0.0', '26.10.0.0', '27.1.0.0' {
+        Set-Mock @{ Release = $_ }
         $r = Invoke-Tool '-SerialNumber', 'ABC1234'; $r.Code | Should -Be 0; $r.Text | Should -Match 'field-validated'; $r.Text | Should -Not -Match 'newer than the verified matrix'
     }
     It 'stops after the first 401 with exit code 2' {

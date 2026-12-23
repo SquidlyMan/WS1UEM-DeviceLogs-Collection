@@ -115,7 +115,7 @@ The most used ones. `-Help` and the [guide](docs/WS1UEM-DeviceLogs_Guide.md#full
 | `-CollectAttachments` | | Collect the log ZIPs |
 | `-AllPreviousLogs` | | Every ZIP the console holds, not only the newest upload |
 | `-IncludeImages`, `-IncludeLinks` | | Also image attachments; also link attachments, to `links.json` |
-| `-ConsoleCookie` | | Use a browser session's cookie instead of signing in (SSO or MFA admins) |
+| `-ConsoleCookie` | | Use a browser session's cookie for the console sign-in, for example when SSO or MFA blocks it. The REST API still needs the Basic account and API key |
 | **Connection** | | |
 | `-Environment` | `default` | Name of the saved profile |
 | `-ApiUrl`, `-Username`, `-Password`, `-TenantCode` | from the profile | Connection settings without a profile |
@@ -180,7 +180,9 @@ Each call, with its headers, body and answers, is in [API integrations](docs/API
 
 ### Why Basic sign-in and not OAuth
 
-The console hands out attachments only to a signed-in administrator session. OAuth client credentials work for the REST API but cannot sign in to the console. The same Basic account is therefore used for both. Administrators with SSO or MFA can pass a browser session with `-ConsoleCookie`.
+The console hands out attachments only to a signed-in administrator session. OAuth client credentials work for the REST API but cannot sign in to the console. The same Basic account is therefore used for both.
+
+`-ConsoleCookie` replaces only the console sign-in, for example when SSO or MFA blocks it. The REST API still needs a Basic account and the API key, so an administrator with only an SSO account cannot use the tool.
 
 ### Supported releases
 
@@ -226,14 +228,15 @@ More, and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 - **Live, version 1.0.0**, on UEM 26.07 and 26.10: log ZIPs from Windows, iOS/iPadOS, Android and macOS devices; the stop command; all previous logs; image and link attachments; sign-in with a browser cookie. The tool was run on macOS, and on Windows with PowerShell 7.
 - **Live, version 1.0.1**, on UEM 27.01-beta: the full run, from request to downloaded ZIP, with a Mac. It took about 6 minutes.
 - **Offline:** an automated suite runs the script against a mock UEM server on Windows, macOS and Linux for every change.
-- **Not proven live:** version 1.0.2 itself, log ZIPs from Linux devices, running the tool on Linux, and on-premises UEM, among others.
+- **Not proven live:** versions 1.0.2 and 1.0.3 themselves, log ZIPs from Linux devices, running the tool on Linux, and on-premises UEM, among others.
 
 The [testing document](docs/Testing.md) has the dates, results, the full list of what is not proven, and how to run the tests.
 
 ## Limits
 
 - `-DeviceName`, `-CommonName`, `-AssetNumber` and `-User` look at the first 500 devices UEM returns. On a larger tenant, use a serial number, UDID or device id.
-- The wizard cannot use `-ConsoleCookie`; SSO and MFA administrators need the command line.
+- The wizard cannot use `-ConsoleCookie`; that needs the command line.
+- An administrator with only an SSO account cannot use the tool: the REST API needs a Basic account.
 - The device decides when it uploads. An offline device uploads after it is back.
 - Names and dates of attachments are read from the console's HTML, which a UEM upgrade can change.
 
@@ -242,7 +245,7 @@ The [testing document](docs/Testing.md) has the dates, results, the full list of
 | What you see | What to do |
 |---|---|
 | `Authentication rejected (HTTP 401 …)` | Wrong or expired password, locked account, or a changed API key. Check *Accounts > Administrators*, then run `-Setup` again. Do not keep retrying |
-| `The console sent the request back to its login page` | The account is not a Basic administrator, or the password is wrong. For SSO or MFA use `-ConsoleCookie` |
+| `The console sent the request back to its login page` | The account is not a Basic administrator, or the password is wrong. If SSO or MFA blocks the console sign-in, use `-ConsoleCookie` |
 | HTTP `403` | The account's role is missing a permission. See [Requirements](#requirements) |
 | `No logs are available for this device yet` | Add `-CollectAttachments`. If you did, request a log first and give the device time |
 | The pipeline times out | The device is offline or slow. Raise `-TimeoutSeconds`, keep `-Duration` short, or collect later with `-DownloadOnly -CollectAttachments` |
@@ -284,7 +287,7 @@ The [guide](docs/WS1UEM-DeviceLogs_Guide.md#troubleshooting) has more.
 
 ## Versioning
 
-Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.2**.
+Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.3**.
 
 ## License and support
 

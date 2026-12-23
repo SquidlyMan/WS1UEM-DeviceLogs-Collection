@@ -1,6 +1,6 @@
 % WS1UEM-DeviceLogs — Administrator Guide
 % Requesting and downloading device logs from Omnissa Workspace ONE UEM
-% Version 1.0.2 · Supports Workspace ONE UEM 2410 and newer
+% Version 1.0.3 · Supports Workspace ONE UEM 2410 and newer
 
 ---
 
@@ -35,8 +35,10 @@ the console with a username and password. OAuth 2.0 client credentials *cannot*
 log into the console and therefore cannot obtain that cookie, so **OAuth is not
 supported by this tool.** It uses the same Basic `-Username` / `-Password`
 (already required for the `aw-tenant-code` REST calls) to log into the console.
-For SSO/MFA administrators, a browser session cookie can be pasted with
-`-ConsoleCookie` instead.
+If SSO or MFA blocks the console sign-in, a browser session cookie can be pasted
+with `-ConsoleCookie` instead. It replaces only the console sign-in: the REST calls
+still need the Basic account and the API key, so an administrator with only an SSO
+account cannot use the tool.
 
 **2. Undocumented, upgrade-fragile endpoints.** The list and download calls
 (`/AirWatch/DeviceAttachments/ViewAttachments/{id}` and
@@ -149,8 +151,9 @@ automation, skip the wizard by passing an action and a device selector directly
   is a role with *Device Read*, *Device Commands*, and *Device Log* privileges.
 * **Workspace ONE UEM 2410 or newer.** Every REST call the tool makes was
   checked against the official collections for **2410, 2506, 2508, 2509, 2602
-  and 2604** — see the next section for the full matrix. The tool has also
-  completed live runs on 26.09 and 27.01.
+  and 2604** — see the next section for the full matrix. The tool was
+  also tested live on 26.07 and 26.10 (version 1.0.0) and on 27.01-beta (version
+  1.0.1).
 
 ---
 
@@ -185,8 +188,8 @@ version in that release.
   (HTTP 406/415, or a 400 naming the version). The winning version is cached, so
   negotiation costs at most one extra call per endpoint per run.
 * **Unknown releases — warn and proceed.** A release outside the matrix is
-  logged with a warning and the run continues on v1/v3. On 2609 and 2701, where the
-  tool has been run live, it logs a note instead. Newer tenants keep
+  logged with a warning and the run continues on v1/v3. On 2607, 2610
+  and 2701 (beta), where the tool was tested live, it logs a note instead. Newer tenants keep
   working; anything older than 2410 warns that the endpoints may not exist.
 * **Overrides.** `-UemVersion 2604` pins the release instead of detecting it;
   `-NoVersionCheck` skips the `/system/info` probe entirely.
@@ -200,7 +203,7 @@ version in that release.
 * **Device search v4** (POST) exists **only in 2410** and was removed in 2506+,
   so it is not used.
 * **`friendly_name` (search v3)** is documented as a server-side name filter,
-  but on a live 26.09 tenant it returned **zero rows** for both a substring and
+  but on a live tenant it returned **zero rows** for both a substring and
   the device's exact full name, while the same query without it returned every
   device. Sending it would silently break name lookups, so the tool applies the
   name match **client-side** (which also preserves "contains" semantics that
@@ -212,8 +215,8 @@ version in that release.
   That is why the console-attachment path remains necessary.
 
 > **Console endpoints are not covered by this matrix.** The attachment
-> download uses undocumented console routes discovered on 26.09 and validated on
-> 2604 and 27.01. They are not in any REST collection and can change in any upgrade; they
+> download uses undocumented console routes found by watching the
+> console in a browser. They are not in any REST collection and can change in any upgrade; they
 > can only be corrected as breakage is found on other versions.
 
 ## Payload shape differences
@@ -646,7 +649,7 @@ local account name. Remove those before you share a log publicly. Example:
 | `-ConsoleUrl <url>` | string | attachments | derived | Console host (`cnNNNN`); derived from `-ApiUrl` if omitted. |
 | `-ConsoleUser <u>` | string | attachments | =`-Username` | Console admin username. |
 | `-ConsolePassword <p>` | string | attachments | =`-Password` | Console admin password. |
-| `-ConsoleCookie <c>` | string | attachments | — | Paste a session cookie instead of logging in (SSO/MFA). |
+| `-ConsoleCookie <c>` | string | attachments | — | Session cookie for the console sign-in, for example when SSO/MFA blocks it. The REST API still needs the Basic account and API key. |
 
 ---
 
@@ -766,8 +769,8 @@ and are only reachable through the console web app. `-CollectAttachments` handle
 1. **Log into the console** (`cnNNNN.awmdm.com`, derived from the `asNNNN` API
    host) with the Basic admin username/password — a two-step form login that
    yields a session cookie. *(OAuth can't do this, which is why the tool is
-   Basic-only. For SSO/MFA admins, paste a browser session cookie via
-   `-ConsoleCookie`.)*
+   Basic-only. If SSO or MFA blocks this step, paste a browser session
+   cookie via `-ConsoleCookie`; the REST calls still need the Basic account.)*
 2. **List** the device's attachments —
    `GET /AirWatch/DeviceAttachments/ViewAttachments/{deviceId}`
    (header `X-Requested-With: XMLHttpRequest`).
@@ -810,7 +813,7 @@ Switches: `-CollectAttachments` (Documents / the log ZIPs), `-IncludeImages`
 | HTTP 401 / *"Authentication rejected"* | The tenant rejected the credential. The tool now **stops on the first 401** and prints UEM's own `errorCode`/`message`. `errorCode 1005` = wrong password, **expired password**, or a **locked-out admin account**; `errorCode 1003` = the `Authorization` header was missing/malformed. Fix the account in **Accounts > Administrators**, then re-run `-Setup -Environment <env>` to store the new password. |
 | Account keeps re-locking | Every authenticated call is a login attempt. Do **not** re-run the tool while the account is locked — unlock (or wait out the lockout window) first, then run once. |
 | HTTP 403 | Authentication succeeded but the API role lacks Device / Device-Command / Device-Log privileges. |
-| *"UEM … is newer than the verified matrix"* | Informational. The tenant is newer than 2604 and is not 2609 or 2701, where the tool has been run live; the endpoints used are stable v1/v3 APIs and the run continues. Pin with `-UemVersion` or silence the probe with `-NoVersionCheck`. |
+| *"UEM … is newer than the verified matrix"* | Informational. The tenant is newer than 2604 and is not 2607, 2610 or 2701 (beta), where the tool was tested live; the endpoints used are stable v1/v3 APIs and the run continues. Pin with `-UemVersion` or silence the probe with `-NoVersionCheck`. |
 | *"Could not read /system/info"* | The API role cannot read system info. Harmless — the tool falls back to its default API versions. |
 | *"device search: tenant rejected v3; using API v1"* | Normal negotiation on a tenant that does not accept search v3. No action needed. |
 | *"The console sent the request back to its login page"* / *"session expired"* | The console did not accept the login, or the admin uses SSO/MFA. Use a Basic (non-SSO) admin, or paste a fresh `-ConsoleCookie`. Exit code `2`. |

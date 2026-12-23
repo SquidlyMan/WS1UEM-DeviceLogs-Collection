@@ -71,7 +71,7 @@ GitHub runs the same tests on Windows, macOS and Linux for every push and pull r
 
 **What a mock cannot show:** it answers the way UEM was seen to answer. It cannot tell you that UEM still does.
 
-The changes in **1.0.1** were found by these tests and by reading the code. Run against 1.0.0, the same suite fails on each of them. The live run of 1.0.1 used none of the fixed cases, so the fixes themselves are proven offline only; see the [changelog](../CHANGELOG.md). **1.0.2** changes messages, the release list, the license text in the header and packaging, not how logs are requested or collected.
+The changes in **1.0.1** were found by these tests and by reading the code. Run against 1.0.0, the same suite fails on each of them. The live run of 1.0.1 used none of the fixed cases, so the fixes themselves are proven offline only; see the [changelog](../CHANGELOG.md). **1.0.2** and **1.0.3** change messages, the release list, the license text in the header, documents and packaging, not how logs are requested or collected.
 
 ## 3. API definitions
 
@@ -81,7 +81,7 @@ Every REST endpoint the tool calls was looked up in the official collections of 
 
 These are built, and most are tested offline, but no run against a real tenant is on record:
 
-- Version 1.0.2 itself.
+- Versions 1.0.2 and 1.0.3 themselves.
 - The individual fixes in 1.0.1, such as the check for a refused console sign-in.
 - Any UEM release not listed as tested [above](#1-live-tests). (On 26.04 only the console pages were checked.)
 - A log ZIP from a Linux **device**.

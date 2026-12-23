@@ -8,7 +8,7 @@ body:
         A security problem goes to the [private report form](https://github.com/SquidlyMan/WS1UEM-DeviceLogs-Collection/security/advisories/new) instead.
   - type: input
     id: version
-    attributes: { label: Tool version, description: "`-Help` shows it", placeholder: "1.0.2" }
+    attributes: { label: Tool version, description: "`-Help` shows it", placeholder: "1.0.3" }
     validations: { required: true }
   - type: input
     id: uem

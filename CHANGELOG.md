@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). The number is that of `WS1UEM-DeviceLogs.ps1`, which `-Help` shows.
 
+## 1.0.3 - 2026-12-22
+
+### Changed
+
+- The releases the tool was tested on live are now listed as UEM 26.07, 26.10 and 27.01-beta, in the script and in every document. On these it shows a note; on any other release newer than 26.04 it shows its usual warning and carries on.
+- The README, the guide, the API document and `-Help` now say that `-ConsoleCookie` replaces only the console sign-in. The REST API still needs a Basic account and the API key.
+- The PDF guide and the release ZIP carry the corrected [testing](docs/Testing.md) claims.
+
+How logs are requested and collected has not changed.
+
 ## 1.0.2 - 2026-12-21
 
 ### Fixed
@@ -10,7 +20,7 @@ Versions follow [Semantic Versioning](https://semver.org/). The number is that o
 
 ### Changed
 
-- UEM 27.01 (2701) is on the list of releases the tool has been run on, so it no longer warns there. 1.0.1 completed a full live run on it ([Testing](docs/Testing.md)).
+- UEM 27.01-beta (2701) is on the list of releases the tool has been run on, so it no longer warns there. 1.0.1 completed a full live run on it ([Testing](docs/Testing.md)).
 - **Code > Download ZIP** on GitHub, and the source archives on the Releases page, now hold only the script and the PDF guide. `WS1UEM-DeviceLogs.zip` on the Releases page still has everything.
 - The script's header carries the full MIT License text, so the script can be passed on by itself.
 
