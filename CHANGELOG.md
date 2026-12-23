@@ -2,6 +2,19 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). The number is that of `WS1UEM-DeviceLogs.ps1`, which `-Help` shows.
 
+## 1.0.5 - 2026-12-22
+
+### Fixed
+
+- **Saving a log could fail with "Could not find a part of the path".** With a relative output folder, which is the default, the tool saved to the folder PowerShell was started in and not to the current one. A PowerShell window opened as administrator on Windows starts in `C:\Windows\System32`, so the error was common there. It now saves to the current folder.
+
+### Changed
+
+- **Log ZIPs from Windows devices are no longer listed as tested.** Two Windows devices accepted the request, but no log arrived. See [To do](docs/Testing.md#to-do).
+- Added a live test: a log ZIP from an Android tablet, with the tool running on Windows.
+- `-Help`, the README and the guide say what to use when UEM has no serial number for a device: `-Udid` or `-DeviceId`.
+- The help, hints and guide now show `-CollectAttachments` wherever they tell you to collect logs later.
+
 ## 1.0.4 - 2026-12-22
 
 ### Fixed

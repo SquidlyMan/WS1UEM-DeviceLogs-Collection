@@ -14,11 +14,11 @@ There are three kinds of evidence, and they are not worth the same:
 |---|---|
 | 1.0.0 | **26.07** and **26.10** |
 | 1.0.1 | **27.01-beta** (27.1.10150.0) |
-| 1.0.4 | **27.01-beta** (27.1.10150.0), Windows devices only: no log received |
+| 1.0.4 | **27.01-beta** (27.1.10150.0): log downloaded from an Android device, none received from two Windows devices |
 
 ### Dated runs
 
-One cloud-hosted lab tenant, run from macOS. Dates are 2026.
+One cloud-hosted lab tenant, run from macOS unless the row says otherwise. Dates are 2026.
 
 | Date | What was run | Tool | Result |
 |---|---|---|---|
@@ -33,6 +33,8 @@ One cloud-hosted lab tenant, run from macOS. Dates are 2026.
 | Dec 21 | Expired admin password on 27.01-beta (`401`, `errorCode` 1035) | 1.0.1 | Worked: stopped after one call and showed UEM's reason |
 | **Dec 21** | **Full pipeline with console collection on UEM 27.01-beta, one Mac:** lookup by serial number, console sign-in, empty baseline, request, `SyncDevice`, wait, download, `-FinishOnFirstLog` | 1.0.1 | **Worked: a 962 KB `Hub_Complete_Report` ZIP, about 6 minutes after the request.** The REST API returned no log here either |
 | Dec 22 | Full pipeline with console collection on UEM 27.01-beta, **two Windows devices**, one after the other: lookup by a serial number with spaces, console sign-in, request (`202`), `501` and the `DeviceQuery` fallback, 15 minutes' wait | 1.0.4 | **No log.** UEM accepted every step, but no attachment appeared for either device and the tool timed out. See [To do](#to-do) |
+| **Dec 22** | **Pipeline with console collection on UEM 27.01-beta, one Android 16 tablet with a work profile, run on Windows with PowerShell 7.6:** lookup by UDID (UEM had no serial number), console sign-in, empty baseline, request, `SyncDevice`, wait | 1.0.4 | The log was in the console at the second check, about 30 seconds after the first. **Saving it failed:** PowerShell had been started in another folder, and the tool used that one. Fixed in 1.0.5 |
+| **Dec 22** | **`-DownloadOnly -CollectAttachments` for the same tablet, on Windows,** with a full path for `-OutputFolder` | 1.0.4 | **Worked: a 1,602.5 KB `com.airwatch.androidagent-multilog.zip`.** The REST API returned no log here either |
 
 The author also checked the console attachment pages on **UEM 26.04**.
 
@@ -73,7 +75,7 @@ GitHub runs the same tests on Windows, macOS and Linux for every push and pull r
 
 **What a mock cannot show:** it answers the way UEM was seen to answer. It cannot tell you that UEM still does.
 
-The changes in **1.0.1** were found by these tests and by reading the code. Run against 1.0.0, the same suite fails on each of them. The live run of 1.0.1 used none of the fixed cases, so the fixes themselves are proven offline only; see the [changelog](../CHANGELOG.md). **1.0.2** to **1.0.4** change messages, the release list, the license text in the header, documents and packaging, not how logs are requested or collected.
+The changes in **1.0.1** were found by these tests and by reading the code. Run against 1.0.0, the same suite fails on each of them. The live run of 1.0.1 used none of the fixed cases, so the fixes themselves are proven offline only; see the [changelog](../CHANGELOG.md). **1.0.2** to **1.0.4** change messages, the release list, the license text in the header, documents and packaging, not how logs are requested or collected. **1.0.5** fixes where files are saved; its two tests fail against 1.0.4.
 
 ## 3. API definitions
 
@@ -92,7 +94,7 @@ Every REST endpoint the tool calls was looked up in the official collections of 
 
 These are built, and most are tested offline, but no run against a real tenant is on record:
 
-- A completed log download with versions 1.0.2 to 1.0.4.
+- Version 1.0.5 itself, and so its fix for saving files.
 - The individual fixes in 1.0.1, such as the check for a refused console sign-in.
 - Any UEM release not listed as tested [above](#1-live-tests). (On 26.04 only the console pages were checked.)
 - A log ZIP from a Windows **device** (see [To do](#to-do)) or a Linux **device**.

@@ -214,6 +214,20 @@ Describe 'Console attachments' {
         (Get-Files 'photo.png').Count | Should -Be 1
         @(Get-Content (Get-Files 'links.json')[0].FullName -Raw | ConvertFrom-Json).Url | Sort-Object | Should -Be @('https://example.com/one', 'https://example.com/two')
     }
+    It 'saves to the current folder when pwsh was started in another one (<Kind>)' -ForEach @(
+        @{ Kind = 'console ZIP'; Extra = '-CollectAttachments' }
+        @{ Kind = 'REST bundle'; Extra = '' }
+    ) {
+        if (-not $Extra) { Set-Mock @{ RestLogs = $true } }
+        $start = New-Item -ItemType Directory (Join-Path $Work ([guid]::NewGuid().ToString('n')))
+        $script:Out = (New-Item -ItemType Directory (Join-Path $Work ([guid]::NewGuid().ToString('n')))).FullName
+        $cmd = "Set-Location -LiteralPath '$($script:Out)'; & '$Tool' -SerialNumber ABC1234 -DownloadOnly $Extra -ApiUrl $Base -ConsoleUrl $Base -Username api_admin -Password '$Pass' -TenantCode $Code; exit `$LASTEXITCODE"
+        Push-Location $start.FullName
+        try { [Environment]::CurrentDirectory = $start.FullName; $text = & $Pwsh -NoProfile -Command $cmd 2>&1 | Out-String } finally { Pop-Location; [Environment]::CurrentDirectory = $PWD.Path }
+        $text | Should -Not -Match 'Unexpected error'
+        (Get-Files '*.zip').Count | Should -BeGreaterThan 0 -Because $text
+        @(Get-ChildItem $start.FullName -Recurse).Count | Should -Be 0
+    }
     It 'keeps both of two attachments that share a name' {
         Set-Mock @{ SameNameDocs = $true }
         (Invoke-Tool '-SerialNumber', 'ABC1234', '-CollectAttachments', '-AllPreviousLogs').Code | Should -Be 0

@@ -128,7 +128,7 @@ $Script:Bound = $PSBoundParameters
 # REGION  Constants & module state
 # ===========================================================================
 $Script:AppName      = 'WS1UEM-DeviceLogs'
-$Script:AppVersion   = '1.0.4'
+$Script:AppVersion   = '1.0.5'
 $Script:Width        = 78
 $Script:ConfigDir    = Join-Path $HOME '.ws1uemlogs'
 $Script:SecretValues = [System.Collections.Generic.List[string]]::new()
@@ -365,6 +365,14 @@ function Write-Audit {
     else { $Script:AuditBuffer.Add($line) }
 }
 
+function Resolve-FullPath {
+    # .NET file calls resolve a relative path against the folder the pwsh PROCESS
+    # was started in (C:\Windows\System32 for an elevated window), not against the
+    # current PowerShell location. Give them a full path.
+    param([string]$Path)
+    return $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+}
+
 function Set-AuditPath {
     # point the audit trail at <dir>/audit.log and flush any buffered lines
     param([string]$Dir)
@@ -437,7 +445,7 @@ function Show-Help {
     Write-Opt '-Help'         'Show this help and exit.'
     Write-Opt '-Wizard'       'Guided, interactive run: prompts for mode, connection, device(s) and options, then confirms before doing anything. This is also what runs when you start the tool with no arguments.'
     Write-Opt '-Setup'        'Interactively build (or update) a saved connection profile (answer file) only.'
-    Write-Opt '-RequestOnly'  'Non-interactive: ask the device to upload its logs, then stop. Collect later with -DownloadOnly.'
+    Write-Opt '-RequestOnly'  'Non-interactive: ask the device to upload its logs, then stop. Collect later with -DownloadOnly -CollectAttachments.'
     Write-Opt '-DownloadOnly' 'Non-interactive: check UEM for logs this device already uploaded and download any that are available (a single check). Add -CollectAttachments to pull the console ZIPs; that grabs the newest upload only unless you add -AllPreviousLogs.'
     Write-Opt '-Pipeline'     'Non-interactive end-to-end: request -> sync -> wait -> download. Honours -WaitSeconds/-TimeoutSeconds; non-zero exit code on failure. With -CollectAttachments it baselines the console first so it only downloads THIS run''s log ZIPs, and waits the full timeout to catch ZIPs that upload late (see -FinishOnFirstLog).'
     Write-Opt '-StopDeviceLog' 'Cancel an in-progress on-device log capture (POST commands/stopdevicelog). Anything already uploaded stays downloadable.'
@@ -473,7 +481,7 @@ function Show-Help {
     Write-Host ''
 
     Write-Bar ' DEVICE SELECTION  (choose one; first match wins)' -Fg White -Bg DarkCyan
-    Write-Opt '-SerialNumber <sn>'  'Exact serial-number lookup.'
+    Write-Opt '-SerialNumber <sn>'  'Exact serial-number lookup. If the console shows "Not Reported" (usual for an Android work profile), use -Udid or -DeviceId.'
     Write-Opt '-Udid <udid>'        'Exact UDID lookup.'
     Write-Opt '-Imei <imei>'        'Exact IMEI lookup.'
     Write-Opt '-MacAddress <mac>'   'Exact wi-fi MAC lookup.'
@@ -530,7 +538,7 @@ function Show-Help {
     Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -SerialNumber ABC1234' -ForegroundColor White
     Write-Host ''
     Write-Host '  # later: check UEM and download whatever has uploaded' -ForegroundColor DarkGray
-    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -Udid ABC123 -DownloadOnly' -ForegroundColor White
+    Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -Udid ABC123 -DownloadOnly -CollectAttachments' -ForegroundColor White
     Write-Host ''
     Write-Host '  # list a user''s devices and choose one to request from' -ForegroundColor DarkGray
     Write-Host '  pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -User jsmith' -ForegroundColor White
@@ -1322,7 +1330,7 @@ function Save-LogEntries {
         $gen = if ($entry.generated_at) { ($entry.generated_at -replace '[^\w]', '') } else { 'log' }
         $short = if ($entry.uuid) { ($entry.uuid -split '-')[0] } else { $i }
         $file = Join-Path $OutDir ("{0}_{1}_{2}{3}" -f $safeName, $gen, $short, $ext)
-        [System.IO.File]::WriteAllBytes($file, $bytes)
+        [System.IO.File]::WriteAllBytes((Resolve-FullPath $file), $bytes)
         Write-Log "Saved $([math]::Round($bytes.Length/1KB,1)) KB -> $([System.IO.Path]::GetFileName($file))" -Level OK
         $written += [pscustomobject]@{ File = $file; Bytes = $bytes.Length; SourceUuid = $SrcUuid; GeneratedAt = $entry.generated_at; LogUuid = $entry.uuid }
     }
@@ -1545,7 +1553,7 @@ function Save-ConsoleAttachment {
     }
     $stream = $r.RawContentStream
     if ($stream.CanSeek) { $stream.Position = 0 }
-    $fs = [System.IO.File]::Create($out)
+    $fs = [System.IO.File]::Create((Resolve-FullPath $out))
     try { $stream.CopyTo($fs) } finally { $fs.Dispose() }
     Write-Audit "CONSOLE download $DownloadPath -> $([IO.Path]::GetFileName($out))"
     return [pscustomobject]@{ File = $out; Bytes = (Get-Item -LiteralPath $out).Length; SourcePath = $DownloadPath }
@@ -1735,7 +1743,7 @@ function Invoke-DeviceAction {
             if ($written.Count -eq 0) {
                 $timedOut = $true
                 if ($Batch -or $S.CollectAttachments) { Write-Log "Wait found no new logs for $($Device.Name) after $($S.TimeoutSeconds)s." -Level WARN }
-                else { Stop-Friendly "Timed out after $($S.TimeoutSeconds)s with no logs uploaded." $Script:Exit.Timeout 'The device may be offline or slow to check in. Increase the wait time, ensure the device is online, or re-run later with -DownloadOnly.' }
+                else { Stop-Friendly "Timed out after $($S.TimeoutSeconds)s with no logs uploaded." $Script:Exit.Timeout 'The device may be offline or slow to check in. Increase the wait time, ensure the device is online, or re-run later with -DownloadOnly -CollectAttachments.' }
             }
         }
     }

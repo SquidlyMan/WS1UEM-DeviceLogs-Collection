@@ -1,6 +1,6 @@
 % WS1UEM-DeviceLogs — Administrator Guide
 % Requesting and downloading device logs from Omnissa Workspace ONE UEM
-% Version 1.0.4 · Supports Workspace ONE UEM 2410 and newer
+% Version 1.0.5 · Supports Workspace ONE UEM 2410 and newer
 
 ---
 
@@ -294,13 +294,13 @@ Add `-Sync` to also force a check-in so the device processes the request sooner.
 When it finishes it prints the exact command to collect the logs later, e.g.:
 
 ```
-./WS1UEM-DeviceLogs.ps1 -Environment lab -DeviceId 123 -DownloadOnly
+pwsh ./WS1UEM-DeviceLogs.ps1 -Environment lab -DeviceId 123 -DownloadOnly -CollectAttachments
 ```
 
 ## Check & download
 
 ```
-./WS1UEM-DeviceLogs.ps1 -Environment lab -Udid ABC123 -DownloadOnly
+./WS1UEM-DeviceLogs.ps1 -Environment lab -Udid ABC123 -DownloadOnly -CollectAttachments
 ```
 
 The tool does **not** request anything. It checks UEM for logs this device has
@@ -393,7 +393,8 @@ minutes) but the logs you needed have already arrived — the device stops
 capturing instead of running out the clock.
 
 It does **not** delete anything: whatever the device already uploaded stays in
-the console and can still be downloaded with `-DownloadOnly`. In the wizard this
+the console and can still be downloaded with
+`-DownloadOnly -CollectAttachments`. In the wizard this
 is mode **5 — Stop an in-progress log capture**, and it skips the log-option,
 sync, and wait prompts because none of them apply.
 
@@ -459,7 +460,7 @@ call; name-style lookups search and filter.
 
 | Switch | Match type | Notes |
 |--------|-----------|-------|
-| `-SerialNumber <sn>` | exact | Single-device lookup by serial. |
+| `-SerialNumber <sn>` | exact | Single-device lookup by serial. If the console shows **Not Reported** (usual for an Android work profile), use `-Udid` or `-DeviceId`. |
 | `-Udid <udid>` | exact | Single-device lookup by UDID. |
 | `-Imei <imei>` | exact | Single-device lookup by IMEI. |
 | `-MacAddress <mac>` | exact | Single-device lookup by Wi-Fi MAC. |
@@ -536,7 +537,7 @@ Practical guidance:
 * For mobile devices or fleets with long check-in intervals, **increase
   `-TimeoutSeconds`** (e.g. `1200`–`1800`).
 * If a pipeline times out, the logs are usually still coming — re-run later with
-  `-DownloadOnly` to collect them without re-requesting.
+  `-DownloadOnly -CollectAttachments` to collect them without re-requesting.
 
 Validation enforces that `-WaitSeconds` and `-TimeoutSeconds` are positive and
 that the timeout is greater than or equal to the poll interval.
@@ -708,7 +709,7 @@ repeated failed logins can lock the admin account.
     -Source System -Level Verbose -Duration 15 -Sync
 
 # Later — check UEM and download whatever has uploaded
-./WS1UEM-DeviceLogs.ps1 -Environment lab -Udid ABC123 -DownloadOnly
+./WS1UEM-DeviceLogs.ps1 -Environment lab -Udid ABC123 -DownloadOnly -CollectAttachments
 
 # List a user's devices and choose one to request from
 ./WS1UEM-DeviceLogs.ps1 -Environment lab -User jsmith
@@ -808,8 +809,8 @@ Switches: `-CollectAttachments` (Documents / the log ZIPs), `-IncludeImages`
 | *"A device selector is required."* | Add `-SerialNumber`, `-Udid`, `-User`, `-DeviceUuid`, etc. |
 | *"-Duration must be between 1 and 720 minutes."* | The API enforces this range; pick a value in `1`–`720`. |
 | Sync logs *"not supported for device type: WinRT"* | Expected — the tool automatically falls back to `DeviceQuery`. No action needed. |
-| Pipeline *"Timed out …"* / *"Wait found no new logs …"* | The device didn't upload within the window. Increase `-TimeoutSeconds`, ensure the device is online, or re-run later with `-DownloadOnly`. With `-CollectAttachments`, the pipeline keeps watching the console until the timeout — raise it if uploads are slow. |
-| `-DownloadOnly` *"No logs are available for this device yet."* | Request logs first (default mode), give the device time to check in, then retry. |
+| Pipeline *"Timed out …"* / *"Wait found no new logs …"* | The device didn't upload within the window. Increase `-TimeoutSeconds`, ensure the device is online, or re-run later with `-DownloadOnly -CollectAttachments`. With `-CollectAttachments`, the pipeline keeps watching the console until the timeout — raise it if uploads are slow. |
+| `-DownloadOnly` *"No logs are available for this device yet."* | Add `-CollectAttachments`. If you did, request logs first (default mode), give the device time to check in, then retry. |
 | HTTP 401 / *"Authentication rejected"* | The tenant rejected the credential. The tool now **stops on the first 401** and prints UEM's own `errorCode`/`message`. `errorCode 1005` = wrong password, **expired password**, or a **locked-out admin account**; `errorCode 1003` = the `Authorization` header was missing/malformed. Fix the account in **Accounts > Administrators**, then re-run `-Setup -Environment <env>` to store the new password. |
 | Account keeps re-locking | Every authenticated call is a login attempt. Do **not** re-run the tool while the account is locked — unlock (or wait out the lockout window) first, then run once. |
 | HTTP 403 | Authentication succeeded but the API role lacks Device / Device-Command / Device-Log privileges. |

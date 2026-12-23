@@ -93,6 +93,8 @@ This requests the log, waits up to 15 minutes, and saves the ZIP under `./Device
 | `-AssetNumber` | Exact asset number |
 | `-User` | Lists that user's devices to choose from |
 
+If the console shows **Not Reported** as the serial number, which is usual for an Android work profile, use `-Udid` or `-DeviceId`.
+
 If several devices match, you get a numbered list. `-Pipeline` never guesses: it stops with exit code `3`.
 
 ## Options
@@ -227,9 +229,10 @@ More, and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 
 - **Live, version 1.0.0**, on UEM 26.07 and 26.10: log ZIPs from iOS/iPadOS, Android and macOS devices; the stop command; all previous logs; image and link attachments; sign-in with a browser cookie. The tool was run on macOS, and on Windows with PowerShell 7.
 - **Live, version 1.0.1**, on UEM 27.01-beta: the full run, from request to downloaded ZIP, with a Mac. It took about 6 minutes.
+- **Live, version 1.0.4**, on UEM 27.01-beta: a log ZIP from an Android tablet with a work profile, requested and downloaded with the tool running on Windows. The first save failed because of a bug that 1.0.5 fixes; the download worked with a full path for `-OutputFolder`.
 - **Offline:** an automated suite runs the script against a mock UEM server on Windows, macOS and Linux for every change.
 - **To do: Windows devices.** More testing is needed. In December 2026, UEM 27.01-beta accepted the log request for two Windows devices, but no log arrived within 15 minutes ([details](docs/Testing.md#to-do)).
-- **Not proven live:** a completed download with versions 1.0.2 to 1.0.4, log ZIPs from Windows and Linux devices, running the tool on Linux, and on-premises UEM, among others.
+- **Not proven live:** version 1.0.5 itself, log ZIPs from Windows and Linux devices, running the tool on Linux, and on-premises UEM, among others.
 
 The [testing document](docs/Testing.md) has the dates, results, the full list of what is not proven, and how to run the tests.
 
@@ -252,6 +255,7 @@ The [testing document](docs/Testing.md) has the dates, results, the full list of
 | The pipeline times out | The device is offline or slow. Raise `-TimeoutSeconds`, keep `-Duration` short, or collect later with `-DownloadOnly -CollectAttachments` |
 | `not supported for device type: WinRT` | Normal for Windows. The script uses `DeviceQuery` instead |
 | `newer than the verified matrix` | Information only. The run goes on |
+| `Could not find a part of the path` when a log is saved | A bug in versions before 1.0.5. Update, or give `-OutputFolder` a full path |
 | Windows says the script is not digitally signed | `Unblock-File ./WS1UEM-DeviceLogs.ps1` |
 | `Missing an argument for parameter 'Password'` | `-Password` needs a value. To be asked for it, use `-PromptPassword` |
 
@@ -288,7 +292,7 @@ The [guide](docs/WS1UEM-DeviceLogs_Guide.md#troubleshooting) has more.
 
 ## Versioning
 
-Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.4**.
+Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.5**.
 
 ## License and support
 
