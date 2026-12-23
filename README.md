@@ -225,10 +225,11 @@ More, and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## What has been tested
 
-- **Live, version 1.0.0**, on UEM 26.07 and 26.10: log ZIPs from Windows, iOS/iPadOS, Android and macOS devices; the stop command; all previous logs; image and link attachments; sign-in with a browser cookie. The tool was run on macOS, and on Windows with PowerShell 7.
+- **Live, version 1.0.0**, on UEM 26.07 and 26.10: log ZIPs from iOS/iPadOS, Android and macOS devices; the stop command; all previous logs; image and link attachments; sign-in with a browser cookie. The tool was run on macOS, and on Windows with PowerShell 7.
 - **Live, version 1.0.1**, on UEM 27.01-beta: the full run, from request to downloaded ZIP, with a Mac. It took about 6 minutes.
 - **Offline:** an automated suite runs the script against a mock UEM server on Windows, macOS and Linux for every change.
-- **Not proven live:** versions 1.0.2 to 1.0.4 themselves, log ZIPs from Linux devices, running the tool on Linux, and on-premises UEM, among others.
+- **To do: Windows devices.** More testing is needed. In December 2026, UEM 27.01-beta accepted the log request for two Windows devices, but no log arrived within 15 minutes ([details](docs/Testing.md#to-do)).
+- **Not proven live:** a completed download with versions 1.0.2 to 1.0.4, log ZIPs from Windows and Linux devices, running the tool on Linux, and on-premises UEM, among others.
 
 The [testing document](docs/Testing.md) has the dates, results, the full list of what is not proven, and how to run the tests.
 

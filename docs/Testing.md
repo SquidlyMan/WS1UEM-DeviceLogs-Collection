@@ -14,6 +14,7 @@ There are three kinds of evidence, and they are not worth the same:
 |---|---|
 | 1.0.0 | **26.07** and **26.10** |
 | 1.0.1 | **27.01-beta** (27.1.10150.0) |
+| 1.0.4 | **27.01-beta** (27.1.10150.0), Windows devices only: no log received |
 
 ### Dated runs
 
@@ -31,6 +32,7 @@ One cloud-hosted lab tenant, run from macOS. Dates are 2026.
 | Aug 20 | Pipeline **without** `-CollectAttachments`, one Mac, 15 minutes | 1.0.0 | Timed out, as expected: the REST API never returned the Hub log |
 | Dec 21 | Expired admin password on 27.01-beta (`401`, `errorCode` 1035) | 1.0.1 | Worked: stopped after one call and showed UEM's reason |
 | **Dec 21** | **Full pipeline with console collection on UEM 27.01-beta, one Mac:** lookup by serial number, console sign-in, empty baseline, request, `SyncDevice`, wait, download, `-FinishOnFirstLog` | 1.0.1 | **Worked: a 962 KB `Hub_Complete_Report` ZIP, about 6 minutes after the request.** The REST API returned no log here either |
+| Dec 22 | Full pipeline with console collection on UEM 27.01-beta, **two Windows devices**, one after the other: lookup by a serial number with spaces, console sign-in, request (`202`), `501` and the `DeviceQuery` fallback, 15 minutes' wait | 1.0.4 | **No log.** UEM accepted every step, but no attachment appeared for either device and the tool timed out. See [To do](#to-do) |
 
 The author also checked the console attachment pages on **UEM 26.04**.
 
@@ -38,7 +40,7 @@ The author also checked the console attachment pages on **UEM 26.04**.
 
 Reported by the author. Dates and a breakdown by UEM release are not recorded here.
 
-- Log ZIPs from **Windows, iOS/iPadOS, Android and macOS** devices.
+- Log ZIPs from **iOS/iPadOS, Android and macOS** devices.
 - The tool run on **Windows** with PowerShell 7.
 - Stopping a log capture (`-StopDeviceLog`).
 - Downloading all previous logs (`-AllPreviousLogs`).
@@ -77,14 +79,23 @@ The changes in **1.0.1** were found by these tests and by reading the code. Run 
 
 Every REST endpoint the tool calls was looked up in the official collections of **2410, 2506, 2508, 2509, 2602 and 2604**. The result is the table in [API integrations](API-Integrations.md#api-versions-by-release). The collections are Omnissa's and are not part of this repository.
 
+## To do
+
+**Log ZIPs from Windows devices need more testing.** An earlier version of this page listed them as tested; that was wrong. Still to find out:
+
+- [ ] Does the log arrive later than 15 minutes after the request?
+- [ ] Does **Request Device Log** in the UEM console return a log from the same Windows device? If not, the cause is in UEM or Intelligent Hub and not in this tool.
+- [ ] Does another log source, such as `-Source System`, or a longer wait make a difference?
+- [ ] Is the result the same on a physical Windows PC as on a virtual machine?
+
 ## Not proven live
 
 These are built, and most are tested offline, but no run against a real tenant is on record:
 
-- Versions 1.0.2 to 1.0.4 themselves.
+- A completed log download with versions 1.0.2 to 1.0.4.
 - The individual fixes in 1.0.1, such as the check for a refused console sign-in.
 - Any UEM release not listed as tested [above](#1-live-tests). (On 26.04 only the console pages were checked.)
-- A log ZIP from a Linux **device**.
+- A log ZIP from a Windows **device** (see [To do](#to-do)) or a Linux **device**.
 - A REST download that returned data: `sources/…/logs` was always empty on the lab tenant.
 - Waiting for late files past the first one (the default without `-FinishOnFirstLog`).
 - An on-premises UEM, or a console host that does not follow the `cnNNNN` pattern (`-ConsoleUrl`).
