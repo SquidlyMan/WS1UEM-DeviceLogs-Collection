@@ -15,6 +15,7 @@ There are three kinds of evidence, and they are not worth the same:
 | 1.0.0 | **26.07** and **26.10** |
 | 1.0.1 | **27.01-beta** (27.1.10150.0) |
 | 1.0.4 | **27.01-beta** (27.1.10150.0): log downloaded from an Android device, none received from two Windows devices |
+| 1.0.5 | **27.01-beta** (27.1.10150.0): full run with an Android device, on macOS and on Windows |
 
 ### Dated runs
 
@@ -35,6 +36,8 @@ One cloud-hosted lab tenant, run from macOS unless the row says otherwise. Dates
 | Dec 22 | Full pipeline with console collection on UEM 27.01-beta, **two Windows devices**, one after the other: lookup by a serial number with spaces, console sign-in, request (`202`), `501` and the `DeviceQuery` fallback, 15 minutes' wait | 1.0.4 | **No log.** UEM accepted every step, but no attachment appeared for either device and the tool timed out. See [To do](#to-do) |
 | **Dec 22** | **Pipeline with console collection on UEM 27.01-beta, one Android 16 tablet with a work profile, run on Windows with PowerShell 7.6:** lookup by UDID (UEM had no serial number), console sign-in, empty baseline, request, `SyncDevice`, wait | 1.0.4 | The log was in the console at the second check, about 30 seconds after the first. **Saving it failed:** PowerShell had been started in another folder, and the tool used that one. Fixed in 1.0.5 |
 | **Dec 22** | **`-DownloadOnly -CollectAttachments` for the same tablet, on Windows,** with a full path for `-OutputFolder` | 1.0.4 | **Worked: a 1,602.5 KB `com.airwatch.androidagent-multilog.zip`.** The REST API returned no log here either |
+| **Dec 22** | **Both of those runs again with the same tablet, on macOS,** with the default output folder and PowerShell started in another folder, which is what broke 1.0.4. The pipeline had a baseline of 1 attachment | 1.0.5 | **Worked.** The download fetched the earlier ZIP. The pipeline ignored it and saved a new 470 KB ZIP at its second check, under a minute after the request |
+| **Dec 22** | **The same pipeline on Windows with PowerShell 7.6,** with the default output folder, which had failed there with 1.0.4. The baseline was 2 attachments | 1.0.5 | **Worked: a new 453.6 KB ZIP,** saved at the second check. The two earlier ZIPs were ignored |
 
 The author also checked the console attachment pages on **UEM 26.04**.
 
@@ -94,7 +97,6 @@ Every REST endpoint the tool calls was looked up in the official collections of 
 
 These are built, and most are tested offline, but no run against a real tenant is on record:
 
-- Version 1.0.5 itself, and so its fix for saving files.
 - The individual fixes in 1.0.1, such as the check for a refused console sign-in.
 - Any UEM release not listed as tested [above](#1-live-tests). (On 26.04 only the console pages were checked.)
 - A log ZIP from a Windows **device** (see [To do](#to-do)) or a Linux **device**.

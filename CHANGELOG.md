@@ -11,7 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/). The number is that o
 ### Changed
 
 - **Log ZIPs from Windows devices are no longer listed as tested.** Two Windows devices accepted the request, but no log arrived. See [To do](docs/Testing.md#to-do).
-- Added a live test: a log ZIP from an Android tablet, with the tool running on Windows.
+- Added a live test: a log ZIP from an Android tablet, with the tool running on Windows and on macOS.
 - `-Help`, the README and the guide say what to use when UEM has no serial number for a device: `-Udid` or `-DeviceId`.
 - The help, hints and guide now show `-CollectAttachments` wherever they tell you to collect logs later.
 
