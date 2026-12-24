@@ -20,14 +20,14 @@ $Basic = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${
 $DevUuid = '00000000-0000-4000-8000-000000000101'; $SrcUuid = '00000000-0000-4000-8000-0000000000aa'
 
 $Devices = @(
-    @{ Id = 101; Uuid = $DevUuid;                               Name = 'Test Mac 01';     Serial = 'ABC1234'; Platform = 'AppleOsX'; Udid = 'UDID-101'; User = 'jsmith' }
+    @{ Id = 101; Uuid = $DevUuid;                               Name = 'Test Mac 01';     Serial = 'ABC1234'; Platform = 'AppleOsX'; Udid = 'UDID-101'; User = 'jsmith'; Owner = 'E' }
     @{ Id = 102; Uuid = '00000000-0000-4000-8000-000000000102'; Name = 'Test Windows 01'; Serial = 'WIN5678'; Platform = 'WinRT';    Udid = 'UDID-102'; User = 'jsmith' }
 )
 
 function Get-DefaultState {
     @{
         Release = '26.4.0.3'; RejectSearchV3 = $false; Auth401 = $false; RestLogs = $false
-        BounceLogin = $false; NewZipAfterLists = 1; SameNameDocs = $false; Requested = $false; ListsSinceRequest = 0
+        BounceLogin = $false; NewZipAfterLists = 1; SameNameDocs = $false; Requested = $false; ListsSinceRequest = 0; WindowsOwner = 'C'
     }
 }
 $State = Get-DefaultState
@@ -55,11 +55,12 @@ function Send-Text($Ctx, [int]$Code, [string]$Text, [string]$Type = 'application
 }
 function Send-Json($Ctx, [int]$Code, $Object) { Send-Text $Ctx $Code ($Object | ConvertTo-Json -Depth 8) }
 
+function Get-Owner($d) { if ($d.Platform -eq 'WinRT') { $State.WindowsOwner } else { $d.Owner } }
 function ConvertTo-PascalDevice($d) {
-    @{ Id = @{ Value = $d.Id }; Uuid = $d.Uuid; DeviceFriendlyName = $d.Name; SerialNumber = $d.Serial; Platform = $d.Platform; UserName = $d.User; Udid = $d.Udid }
+    @{ Id = @{ Value = $d.Id }; Uuid = $d.Uuid; DeviceFriendlyName = $d.Name; SerialNumber = $d.Serial; Platform = $d.Platform; UserName = $d.User; Udid = $d.Udid; Ownership = (Get-Owner $d) }
 }
 function ConvertTo-SnakeDevice($d) {
-    @{ id = $d.Id; uuid = $d.Uuid; device_friendly_name = $d.Name; serial_number = $d.Serial; platform = $(if ($d.Platform -eq 'AppleOsX') { 'APPLE_OS_X' } else { 'WIN_RT' }); user_name = $d.User }
+    @{ ownership = $(if ((Get-Owner $d) -eq 'E') { 'EMPLOYEE_OWNED' } else { 'CORPORATE_DEDICATED' }); id = $d.Id; uuid = $d.Uuid; device_friendly_name = $d.Name; serial_number = $d.Serial; platform = $(if ($d.Platform -eq 'AppleOsX') { 'APPLE_OS_X' } else { 'WIN_RT' }); user_name = $d.User }
 }
 
 $LoginPage = '<html><form action="/AirWatch/Login/Login/Login-User"><input name="UserName" value=""/><input name="__RequestVerificationToken" value="tok1"/><input name="Hash" value="h1"/></form></html>'

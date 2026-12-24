@@ -171,6 +171,27 @@ Describe 'REST API' {
         (Invoke-Tool '-SerialNumber', 'WIN5678', '-Sync').Code | Should -Be 0
         @(Get-Requests | Where-Object Path -like '*/102/commands').Query | Should -Be @('?command=SyncDevice', '?command=DeviceQuery')
     }
+    It 'warns before it asks an Employee Owned Windows device for a log (<Kind>)' -ForEach @(
+        @{ Kind = 'device lookup'; Select = @('-SerialNumber', 'WIN5678') }
+        @{ Kind = 'search v3'; Select = @('-DeviceName', 'Test Windows') }
+    ) {
+        Set-Mock @{ WindowsOwner = 'E' }
+        $r = Invoke-Tool $Select; $r.Code | Should -Be 0
+        $r.Text | Should -Match '(?s)Employee Owned Windows device.*Requesting Agent log'
+        @(Get-Requests | Where-Object Path -like '*requestdevicelog').Count | Should -Be 1 -Because 'it is a warning, not a refusal'
+    }
+    It 'warns about ownership in -Pipeline too' {
+        Set-Mock @{ WindowsOwner = 'E' }
+        (Invoke-Tool '-Pipeline', '-SerialNumber', 'WIN5678', '-WaitSeconds', '1', '-TimeoutSeconds', '2').Text | Should -Match '(?s)Employee Owned Windows device.*Waiting up to'
+    }
+    It 'does not warn about ownership for <Kind>' -ForEach @(
+        @{ Kind = 'a corporate Windows device'; Owner = 'C'; Arguments = @('-SerialNumber', 'WIN5678') }
+        @{ Kind = 'an Employee Owned Mac'; Owner = 'C'; Arguments = @('-SerialNumber', 'ABC1234') }
+        @{ Kind = 'a download'; Owner = 'E'; Arguments = @('-SerialNumber', 'WIN5678', '-DownloadOnly') }
+    ) {
+        Set-Mock @{ WindowsOwner = $Owner }
+        $r = Invoke-Tool $Arguments; $r.Text | Should -Match 'Target device'; $r.Text | Should -Not -Match 'Employee Owned'
+    }
     It 'finds the log source through the event log and decodes the bundle' {
         Set-Mock @{ RestLogs = $true }
         (Invoke-Tool '-SerialNumber', 'ABC1234', '-DownloadOnly').Code | Should -Be 0
@@ -305,6 +326,13 @@ Describe 'Wizard' {
     It 'sends nothing when the review is declined' {
         $r = Invoke-Tool -NoConnection -Arguments '-Wizard' -Answers '1', '1', '1', 'ABC1234', '1', '2', '5', 'n', 'n'
         $r.Text | Should -Match 'Cancelled -- nothing was sent'; @(Get-Requests | Where-Object Method -eq 'POST').Count | Should -Be 0
+    }
+    It 'warns about an Employee Owned Windows device once, before it asks to proceed' {
+        Set-Mock @{ WindowsOwner = 'E' }
+        $r = Invoke-Tool -NoConnection -Arguments '-Wizard' -Answers '1', '1', '1', 'WIN5678', '1', '2', '5', 'n', 'n'
+        [regex]::Matches($r.Text, 'Employee Owned Windows device').Count | Should -Be 1; $r.Text | Should -Match '(?s)Employee Owned.*Cancelled -- nothing was sent'
+        $r = Invoke-Tool -NoConnection -Arguments '-Wizard' -Answers '1', '1', '1', 'WIN5678', '1', '2', '5', 'n', 'y'
+        [regex]::Matches($r.Text, 'Employee Owned Windows device').Count | Should -Be 1; $r.Text | Should -Match 'WIZARD COMPLETE'
     }
     It 'requests logs from several devices of one user' {
         $r = Invoke-Tool -NoConnection -Arguments '-Wizard' -Answers '1', '1', '8', 'jsmith', 'all', '1', '2', '5', 'n', 'y'

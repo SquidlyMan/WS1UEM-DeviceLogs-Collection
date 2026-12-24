@@ -128,7 +128,7 @@ $Script:Bound = $PSBoundParameters
 # REGION  Constants & module state
 # ===========================================================================
 $Script:AppName      = 'WS1UEM-DeviceLogs'
-$Script:AppVersion   = '1.0.5'
+$Script:AppVersion   = '1.0.6'
 $Script:Width        = 78
 $Script:ConfigDir    = Join-Path $HOME '.ws1uemlogs'
 $Script:SecretValues = [System.Collections.Generic.List[string]]::new()
@@ -1132,7 +1132,7 @@ function Resolve-Device {
         $dev = Get-DeviceBySearchBy -SearchBy 'Uuid' -Id $DeviceUuid
         if ($dev) { return (ConvertTo-NormalDevice $dev) }
         Write-Log 'Device uuid not found via lookup; proceeding with uuid only (needs -SourceUuid to download).' -Level WARN
-        return [pscustomobject]@{ Uuid = $DeviceUuid; Id = $null; Name = "(uuid:$DeviceUuid)"; Platform = $null; Serial = $null; User = $null; Raw = $null }
+        return [pscustomobject]@{ Uuid = $DeviceUuid; Id = $null; Name = "(uuid:$DeviceUuid)"; Platform = $null; Ownership = $null; Serial = $null; User = $null; Raw = $null }
     }
 
     # 2) exact single-identifier lookups
@@ -1219,6 +1219,7 @@ function ConvertTo-NormalDevice {
         Id       = $id
         Name     = (Get-DeviceName $d) ?? (Get-DeviceRepName $d) ?? "(id:$id)"
         Platform = (Get-Prop $d @('Platform', 'platform', 'device_type')) ?? $d.PlatformId?.Value
+        Ownership = Get-Prop $d @('Ownership', 'ownership')
         Serial   = Get-DeviceSerial $d
         User     = Get-Prop $d @('UserName', 'user_name', 'EnrollmentUserName', 'enrollment_user_name')
         Raw      = $d
@@ -1228,6 +1229,17 @@ function ConvertTo-NormalDevice {
 # ===========================================================================
 # REGION  Log request / sync / retrieve
 # ===========================================================================
+function Show-OwnershipWarning {
+    # UEM accepts a log request for an Employee Owned Windows device (202), but
+    # its privacy settings do not offer the command for that ownership type: the
+    # Hub cannot read what it gets and no log is uploaded. Other platforms are
+    # not affected. Ownership is E (v1/v2 payloads) or EMPLOYEE_OWNED (v3).
+    param($Device)
+    if ("$($Device.Platform)" -notmatch '^win_?rt$' -or "$($Device.Ownership)" -notmatch '^E(MPLOYEE.*)?$') { return }
+    Write-Log "$($Device.Name) is an Employee Owned Windows device. UEM accepts the log request, but expect no log to arrive." -Level WARN
+    Write-Log 'Change it to Corporate - Dedicated first (console: More Actions > Edit Device). That also changes its privacy settings and allows a full device wipe.' -Level WARN
+}
+
 function Request-DeviceLog {
     param($Device, [string]$SourceName, [string]$LevelName, [int]$DurationMin)
     $body = @{ DeviceLogSource = $SourceName.ToUpper(); DeviceLogDuration = $DurationMin }
@@ -1272,8 +1284,8 @@ function Sync-Device {
     param($Device)
     if (-not $Device.Id) { Write-Log 'Skipping sync: numeric device id unknown (used -DeviceUuid).' -Level WARN; return }
     Write-Log "Forcing device check-in on $($Device.Name)..." -Level STEP
-    # SyncDevice is Apple/Hub only (501 "not supported for device type: WinRT" on
-    # Windows); DeviceQuery triggers an MDM check-in across platforms. Try Sync
+    # SyncDevice works on Apple and Android (501 "not supported for device type:
+    # WinRT" on Windows); DeviceQuery triggers an MDM check-in across platforms. Try Sync
     # first, fall back to DeviceQuery so the device picks up the pending log job.
     foreach ($cmd in 'SyncDevice', 'DeviceQuery') {
         $r = Invoke-Uem -Method POST -Path "/mdm/devices/$($Device.Id)/commands" -Query @{ command = $cmd } -EndpointKey DeviceCommand
@@ -1689,6 +1701,9 @@ function Invoke-DeviceAction {
     $timedOut = $false
     $pipelineCollected = $false
 
+    # the wizard (-Batch) has already warned, before its confirmation prompt
+    if ($S.Action -in 'RequestOnly', 'Pipeline' -and -not $Batch) { Show-OwnershipWarning -Device $Device }
+
     switch ($S.Action) {
         'RequestOnly' {
             foreach ($src in $S.Sources) {
@@ -2022,6 +2037,7 @@ function Invoke-Wizard {
     }
     Write-Host "  Output      : $baseOut" -ForegroundColor Gray
     Write-Host ''
+    if ($action -in 'RequestOnly', 'Pipeline') { foreach ($dev in $devices) { Show-OwnershipWarning -Device $dev } }
     Write-Audit "WIZARD options:$(if ($action -in 'RequestOnly','Pipeline') { " source=$($S.Sources -join ',') level=$($S.Level) duration=$($S.Duration)m sync=$($S.Sync) waitMin=$([int]($S.TimeoutSeconds/60))" })$(if ($action -eq 'Pipeline') { " finishOnFirst=$($S.FinishOnFirstLog)" })$(if ($needsConsole) { " attachments Documents images=$($S.IncludeImages) links=$($S.IncludeLinks)$(if ($action -ne 'Pipeline') { " allPrevious=$($S.AllPreviousLogs)" })" })"
     if ((Read-Host '  Proceed? (y/N)') -notmatch '^(y|yes)$') {
         Write-Host '  Cancelled -- nothing was sent.' -ForegroundColor Yellow

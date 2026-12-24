@@ -46,6 +46,7 @@ There is nothing to install. The tool is one file, `WS1UEM-DeviceLogs.ps1`, and 
 | **Admin account** | A **Basic** UEM administrator (user name and password). OAuth is [not possible](#why-basic-sign-in-and-not-oauth) |
 | **Role** | Read devices, and send the *Request Device Log* and *Sync/Query* commands (Device Read, Device Commands, Device Log) |
 | **REST API key** | The `aw-tenant-code`, from *Groups & Settings > All Settings > System > Advanced > API > REST API* |
+| **Windows devices** | Ownership must be corporate (tested with *Corporate - Dedicated*). An Employee Owned Windows device returns no log. This does not apply to iOS, Android and macOS devices |
 | **Network** | HTTPS to your API host (`asNNNN.awmdm.com`) and console host (`cnNNNN.awmdm.com`) |
 
 ## Quick start
@@ -232,8 +233,9 @@ More, and how to report a vulnerability: [SECURITY.md](SECURITY.md).
 - **Live, version 1.0.4**, on UEM 27.01-beta: a log ZIP from an Android tablet with a work profile, requested and downloaded with the tool running on Windows. The first save failed because of a bug that 1.0.5 fixes; the download worked with a full path for `-OutputFolder`.
 - **Live, version 1.0.5**, on UEM 27.01-beta: the full run with the same Android tablet, from request to downloaded ZIP, with the tool running on macOS and then on Windows. Each run took about a minute or less.
 - **Offline:** an automated suite runs the script against a mock UEM server on Windows, macOS and Linux for every change.
-- **To do: Windows devices.** More testing is needed. In December 2026, UEM 27.01-beta accepted the log request for two Windows devices, but no log arrived within 15 minutes ([details](docs/Testing.md#to-do)).
-- **Not proven live:** log ZIPs from Windows and Linux devices, running the tool on Linux, and on-premises UEM, among others.
+- **Live, version 1.0.5**, on UEM 27.01-beta: log ZIPs from two Windows virtual machines, with the tool running on macOS. Both had to be changed from Employee Owned to *Corporate - Dedicated* first; before that, no log arrived ([details](docs/Testing.md#windows-devices)).
+- **Live, version 1.0.6**, on UEM 27.01-beta: the full run with a corporate-owned Windows device, and the new warning on an Employee Owned one. The tool ran on macOS.
+- **Not proven live:** the `Network` and `Security` sources on Windows, log ZIPs from Linux devices, running the tool on Linux, and on-premises UEM, among others.
 
 The [testing document](docs/Testing.md) has the dates, results, the full list of what is not proven, and how to run the tests.
 
@@ -254,6 +256,7 @@ The [testing document](docs/Testing.md) has the dates, results, the full list of
 | HTTP `403` | The account's role is missing a permission. See [Requirements](#requirements) |
 | `No logs are available for this device yet` | Add `-CollectAttachments`. If you did, request a log first and give the device time |
 | The pipeline times out | The device is offline or slow. Raise `-TimeoutSeconds`, keep `-Duration` short, or collect later with `-DownloadOnly -CollectAttachments` |
+| `… is an Employee Owned Windows device`, or a Windows device never returns a log | Change its ownership to *Corporate - Dedicated* in the console (*More Actions > Edit Device*), then request the log again. This also changes its privacy settings, allows a full device wipe, and can change what is assigned by ownership |
 | `not supported for device type: WinRT` | Normal for Windows. The script uses `DeviceQuery` instead |
 | `newer than the verified matrix` | Information only. The run goes on |
 | `Could not find a part of the path` when a log is saved | A bug in versions before 1.0.5. Update, or give `-OutputFolder` a full path |
@@ -293,7 +296,7 @@ The [guide](docs/WS1UEM-DeviceLogs_Guide.md#troubleshooting) has more.
 
 ## Versioning
 
-Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.5**.
+Versions follow [Semantic Versioning](https://semver.org/). The number is in the script (`-Help` shows it), in every `manifest.json`, in the [changelog](CHANGELOG.md) and in the release tag. The current version is **1.0.6**.
 
 ## License and support
 

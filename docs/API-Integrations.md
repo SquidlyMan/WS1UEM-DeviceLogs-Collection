@@ -116,7 +116,7 @@ POST /mdm/devices/101/commands?command=SyncDevice
 POST /mdm/devices/101/commands?command=DeviceQuery
 ```
 
-`SyncDevice` works on Apple devices. Windows devices answer `501` ("Functionality not supported for device type: WinRT"), and the tool then sends `DeviceQuery`. If neither is accepted the run goes on: the device still picks the job up at its next regular check-in.
+`SyncDevice` works on Apple and Android devices. Windows devices answer `501` ("Functionality not supported for device type: WinRT"), and the tool then sends `DeviceQuery`. If neither is accepted the run goes on: the device still picks the job up at its next regular check-in.
 
 ### 6. Read the event log to find log sources
 

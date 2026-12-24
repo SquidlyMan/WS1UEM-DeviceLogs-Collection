@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). The number is that of `WS1UEM-DeviceLogs.ps1`, which `-Help` shows.
 
+## 1.0.6 - 2026-12-23
+
+### Added
+
+- **A warning for Employee Owned Windows devices.** UEM accepts a log request for them, but no log arrives, so a pipeline waited for nothing. The tool now says so before it sends the request, and the wizard before it asks to proceed. The request is still sent.
+
+### Changed
+
+- **Log ZIPs from Windows devices are tested live** and work once the device is corporate-owned: the `Agent`, `System` and `Additional` sources, on UEM 27.01-beta. See [Windows devices](docs/Testing.md#windows-devices).
+- The README and the guide list the ownership requirement and add it to troubleshooting.
+- Corrected: `SyncDevice` works on Android as well as Apple devices.
+
 ## 1.0.5 - 2026-12-22
 
 ### Fixed

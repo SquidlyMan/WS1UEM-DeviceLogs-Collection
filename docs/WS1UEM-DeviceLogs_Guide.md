@@ -1,6 +1,6 @@
 % WS1UEM-DeviceLogs — Administrator Guide
 % Requesting and downloading device logs from Omnissa Workspace ONE UEM
-% Version 1.0.5 · Supports Workspace ONE UEM 2410 and newer
+% Version 1.0.6 · Supports Workspace ONE UEM 2410 and newer
 
 ---
 
@@ -149,6 +149,13 @@ automation, skip the wizard by passing an action and a device selector directly
 * The identity needs permission to **read devices** and to send the
   **Request Device Log** and **Sync/Query** device commands. In the console this
   is a role with *Device Read*, *Device Commands*, and *Device Log* privileges.
+* **Windows devices must be corporate-owned.** UEM accepts a log request for an
+  **Employee Owned** Windows device, but no log arrives. Set the device to
+  **Corporate - Dedicated** first: *More Actions > Edit Device* in the console.
+  This also changes its privacy settings, allows a full device wipe, and can
+  change the apps and profiles assigned by ownership, so check your own policy.
+  The tool warns about such a device before it sends the request. This does not
+  apply to iOS, Android and macOS devices.
 * **Workspace ONE UEM 2410 or newer.** Every REST call the tool makes was
   checked against the official collections for **2410, 2506, 2508, 2509, 2602
   and 2604** — see the next section for the full matrix. The tool was
@@ -505,7 +512,7 @@ the switches above.
 `-Sync` makes the device check in so it processes the pending log job and uploads
 sooner. The tool is platform-aware:
 
-* It first tries **SyncDevice** (the Hub sync, supported on Apple platforms).
+* It first tries **SyncDevice** (the Hub sync, supported on Apple and Android).
 * If the platform doesn't support it (e.g. Windows returns *"not supported for
   device type"*), it automatically falls back to **DeviceQuery**, which triggers
   a check-in across platforms.
@@ -810,6 +817,7 @@ Switches: `-CollectAttachments` (Documents / the log ZIPs), `-IncludeImages`
 | *"-Duration must be between 1 and 720 minutes."* | The API enforces this range; pick a value in `1`–`720`. |
 | Sync logs *"not supported for device type: WinRT"* | Expected — the tool automatically falls back to `DeviceQuery`. No action needed. |
 | Pipeline *"Timed out …"* / *"Wait found no new logs …"* | The device didn't upload within the window. Increase `-TimeoutSeconds`, ensure the device is online, or re-run later with `-DownloadOnly -CollectAttachments`. With `-CollectAttachments`, the pipeline keeps watching the console until the timeout — raise it if uploads are slow. |
+| *"… is an Employee Owned Windows device"*, or a Windows device never returns a log | UEM accepts the request, but an Employee Owned Windows device uploads nothing. Change its ownership to **Corporate - Dedicated** (*More Actions > Edit Device*), then request the log again. See [Requirements](#requirements) for what else that changes. |
 | `-DownloadOnly` *"No logs are available for this device yet."* | Add `-CollectAttachments`. If you did, request logs first (default mode), give the device time to check in, then retry. |
 | HTTP 401 / *"Authentication rejected"* | The tenant rejected the credential. The tool now **stops on the first 401** and prints UEM's own `errorCode`/`message`. `errorCode 1005` = wrong password, **expired password**, or a **locked-out admin account**; `errorCode 1003` = the `Authorization` header was missing/malformed. Fix the account in **Accounts > Administrators**, then re-run `-Setup -Environment <env>` to store the new password. |
 | Account keeps re-locking | Every authenticated call is a login attempt. Do **not** re-run the tool while the account is locked — unlock (or wait out the lockout window) first, then run once. |
